@@ -295,6 +295,44 @@ n = pr.tick(force=True)
 ok("tick sends once", n == 1 and sent and sent[0][0] == sub["endpoint"], (n, sent))
 ok("tick does not resend same day", pr.tick(force=True) == 0)
 ok("unsubscribe", c.post("/push/unsubscribe", json={"endpoint": sub["endpoint"]}).json() == {"ok": True})
+# --- v60: teacher mode + daily challenge ---
+from fastapi import FastAPI
+import class_router as cr, daily_router as dr
+CUR = {"u": {"id": 11, "name": "Mrs Rao"}}
+app2 = FastAPI(); getu = lambda: CUR["u"]
+LLM = {"n": 0, "bad": False}
+def fake_llm(p, **v):
+    LLM["n"] += 1
+    return {"q": "Bad", "options": ["a", "a", "b", "c"], "answer": 9} if LLM["bad"] else {"q": "What is 15% of 200?", "options": ["20", "30", "40", "25"], "answer": 1, "why": "0.15 x 200 = 30", "topic": "Percent"}
+app2.include_router(cr.build_class_router(getu)); app2.include_router(dr.build_daily_router(getu, fake_llm))
+c3 = TestClient(app2)
+code = c3.post("/class/create", json={"name": "Class 11 <b>A", "display": "Mrs Rao"}).json()["code"]
+ok("class code is 6 chars", len(code) == 6, code)
+CUR["u"] = {"id": 21, "name": "Aman"}; ok("student joins", c3.post("/class/join", json={"code": code.lower(), "display": "Aman"}).json()["ok"])
+ok("bad code 404", c3.post("/class/join", json={"code": "ZZZZZZ"}).status_code == 404)
+ok("student reports", c3.post(f"/class/{code}/report", json={"topics": [{"t": "Algebra", "a": 10, "c": 3}, {"t": "Optics", "a": 4, "c": 4}], "actions7": 12, "streak": 3}).json()["ok"])
+CUR["u"] = {"id": 22, "name": "Riya"}; c3.post("/class/join", json={"code": code, "display": "Riya"})
+c3.post(f"/class/{code}/report", json={"topics": [{"t": "Algebra", "a": 5, "c": 2}], "actions7": 3, "streak": 0})
+ok("student cannot see overview", c3.get(f"/class/{code}/overview").status_code == 404)
+CUR["u"] = {"id": 11, "name": "Mrs Rao"}; ov = c3.get(f"/class/{code}/overview").json()
+ok("overview: 2 students, Algebra weakest with 2 weak students", ov["n"] == 2 and ov["topics"][0]["topic"] == "Algebra" and ov["topics"][0]["weak_students"] == 2 and ov["topics"][0]["acc"] == 33, ov)
+ok("no emails in overview", "@" not in json.dumps(ov))
+ok("teacher mine role", c3.get("/class/mine").json()[0]["role"] == "teacher" and c3.get("/class/mine").json()[0]["members"] == 2)
+ok("clean name strips html", "<" not in ov["name"] and "<" not in c3.get("/class/mine").json()[0]["name"])
+CUR["u"] = {"id": 21, "name": "Aman"}; c3.post(f"/class/{code}/leave"); CUR["u"] = {"id": 11, "name": "Mrs Rao"}
+ok("leave removes student", c3.get(f"/class/{code}/overview").json()["n"] == 1)
+# daily
+CUR["u"] = {"id": 31, "name": "Neha"}
+d = c3.get("/daily").json(); ok("daily has question, hides answer", d["q"] and len(d["options"]) == 4 and "answer" not in d and not d["done"], d)
+c3.get("/daily"); ok("question generated once", LLM["n"] == 1, LLM)
+ok("answer bounds", c3.post("/daily/answer", json={"choice": 7}).status_code == 400)
+a = c3.post("/daily/answer", json={"choice": 1, "display": "Neha"}).json(); ok("correct answer ranked 1", a["correct"] and a["rank"] == 1 and a["secs"] >= 1, a)
+ok("cannot answer twice", c3.post("/daily/answer", json={"choice": 0}).status_code == 400)
+CUR["u"] = {"id": 32, "name": "Sam"}; c3.get("/daily"); b2 = c3.post("/daily/answer", json={"choice": 0}).json(); ok("wrong answer no rank", not b2["correct"] and b2["rank"] is None and b2["answer"] == 1)
+bd = c3.get("/daily/board").json(); ok("board: 1 on top, 2 answered", len(bd["top"]) == 1 and bd["top"][0]["display"] == "Neha" and bd["answered"] == 2 and bd["correct"] == 1, bd)
+CUR["u"] = {"id": 31, "name": "Neha"}; ok("done state shows result", c3.get("/daily").json()["result"]["correct"])
+c4 = main.db.connect("main"); c4.execute("delete from daily_q"); c4.commit(); c4.close(); LLM["bad"] = True
+ok("invalid AI question -> 503", c3.get("/daily").status_code == 503)
 # account purge removes everything
 main.purge_user_data(7, "r@x.com")
 c2 = db_check = main.db.connect("main")

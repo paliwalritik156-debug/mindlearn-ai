@@ -21,6 +21,6 @@ export function wizardResult({ exam, date, hours }){
   return { coach: { exam, date: date || "", hours: +hours || EXAM_PRESETS[exam] || 3 }, goals: { daily: Math.max(3, Math.min(20, Math.round((+hours || 3) * 3))), exam: exam || null } }
 }
 export function cardText({ kind, big, sub, who }){
-  const k = { quiz: "Quiz score", duel: "Duel", mock: "Timed mock", streak: "Streak", week: "This week" }[kind] || "MindLearn"
+  const k = { quiz: "Quiz score", duel: "Duel", mock: "Timed mock", streak: "Streak", week: "This week", daily: "Daily Challenge" }[kind] || "MindLearn"
   return { k, big: String(big).slice(0, 12), sub: String(sub || "").slice(0, 60), who: String(who || "").slice(0, 24) }
 }
