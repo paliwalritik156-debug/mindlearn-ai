@@ -67,7 +67,7 @@ describe("lite mode", () => {
 describe("hinglish", () => {
   it("translates and restores titles + sidebar groups", () => {
     const en = FUN_META.chat.title, g = SIDEBAR_GROUPS[0].label
-    applyHinglish("hi"); expect(FUN_META.chat.title).not.toBe(en); expect(SIDEBAR_GROUPS[0].label).toBe("Padhai")
+    applyHinglish("hi"); expect(FUN_META.chat.title).not.toBe(en); expect(SIDEBAR_GROUPS[0].label).toBe("Seekho")
     applyHinglish("en"); expect(FUN_META.chat.title).toBe(en); expect(SIDEBAR_GROUPS[0].label).toBe(g)
   })
 })

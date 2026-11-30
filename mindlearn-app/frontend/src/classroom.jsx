@@ -10,12 +10,12 @@ export default function ClassroomTab(){
   const [name, setName] = useLocalState("ml_duel_name", "")
   const [mine, setMine] = useState(null), [open, setOpen] = useState(null), [ov, setOv] = useState(null)
   const [cname, setCname] = useState(""), [code, setCode] = useState(""), [busy, setBusy] = useState(false), [agree, setAgree] = useState(false)
-  const loadMine = useCallback(()=>api.get("/class/mine", { silent: true }).then(r=>{ setMine(r.data); return r.data }).catch(()=>{ setMine([]); return [] }), [])
+  const loadMine = useCallback(()=>api.get("/class/mine", { silent: true }).then(r=>{ const l = Array.isArray(r.data) ? r.data : []; setMine(l); return l }).catch(()=>{ setMine([]); return [] }), [])
   useEffect(()=>{ loadMine().then(l=>{ if(l.length) setOpen(l[0].code) }) }, [])
   const cur = (mine || []).find(m=>m.code === open)
   useEffect(()=>{
     setOv(null); if(!cur) return
-    if(cur.role === "teacher") api.get(`/class/${cur.code}/overview`, { silent: true }).then(r=>setOv(r.data)).catch(()=>{})
+    if(cur.role === "teacher") api.get(`/class/${cur.code}/overview`, { silent: true }).then(r=>setOv(Array.isArray(r.data?.topics) && Array.isArray(r.data?.students) ? r.data : null)).catch(()=>{})
     else { const a = readLS("ml_activity", []); api.post(`/class/${cur.code}/report`, buildReport(weakStats(), a, streakOf(a)), { silent: true }).catch(()=>{}) }
   }, [open, mine])
   const create = async ()=>{

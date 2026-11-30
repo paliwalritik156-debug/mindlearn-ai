@@ -550,11 +550,15 @@ function SubjectCloud(){
 
 function FeatureShowcase(){
   const feats = [
-    { icon:"💬", title:"Conversational, not robotic", body:"Ask follow-ups like you would a tutor — the chat remembers context across the session, and switches personality on request.", big:true },
-    { icon:"🗂️", title:"Every format you use", body:"Notes, flashcards, quizzes, essays, code — generated from the same source." },
-    { icon:"🔁", title:"Built for retention", body:"Spaced repetition schedules reviews before you forget, not after." },
-    { icon:"💻", title:"Code tools included", body:"Debug, review and generate code from the same workspace." },
-    { icon:"⚡", title:"Zero setup", body:"Upload a PDF, start studying. No config, no templates to fill in." },
+    { icon:"🎤", title:"Interview and debate with a face and a voice", body:"Practise with Aria or Pari out loud. They speak, blink and react, and with your permission an on-device eye-contact check shows how often you looked away. Your video never leaves your browser.", big:true },
+    { icon:"📸", title:"Snap a doubt, get it solved", body:"Photograph a question, or your handwritten answer, and get step-by-step help or marks with what to fix." },
+    { icon:"🧠", title:"See the whole chapter", body:"Mind maps, a 3D idea galaxy, cheat-sheets and formula flash cards, all from your own PDF." },
+    { icon:"⏳", title:"A plan that fits your exam", body:"Exam countdown, syllabus tracker, daily plan, weak-spot radar and an exam-day checklist." },
+    { icon:"🔥", title:"Study with others", body:"Daily Challenge, 1v1 duels, study circles and shared study rooms. Teachers can open a Classroom and see where the class struggles." },
+    { icon:"🔁", title:"Built for retention", body:"Spaced repetition, mistakes turned into practice, and reminders that reach you even when the app is closed." },
+    { icon:"🔮", title:"Know what to revise first", body:"An exam predictor ranks likely questions from your PDF, and an answer-writing trainer shows how to earn the marks." },
+    { icon:"🗣️", title:"Your language", body:"Answers and voice in English, Hinglish and Hindi, with exam styles for NEET, JEE, UPSC, boards and college." },
+    { icon:"👨‍👩‍👧", title:"Share progress safely", body:"A private Parent Link shows your week to family or a mentor. You control it and can switch it off any time." },
   ]
   return (
     <section className="section" id="features">
@@ -572,49 +576,17 @@ function FeatureShowcase(){
   )
 }
 
-function Avatar({ name, gradient }){
-  const initials = name.split(" ").map(w=>w[0]).join("").slice(0,2)
-  return <div className="testi-avatar" style={{ background: gradient }}>{initials}</div>
-}
-
-function Testimonials(){
-  const quotes = [
-    { name:"Priya S.", role:"Final-year CS student", text:"I used the code debugger more than my actual IDE during finals week.", g:"linear-gradient(135deg, var(--v), var(--cy))" },
-    { name:"Arjun M.", role:"NEET aspirant", text:"Spaced repetition on my biology notes genuinely changed how much I retained.", g:"linear-gradient(135deg, var(--pink), var(--amber))" },
-    { name:"Neha K.", role:"MBA student", text:"The self-debate tool prepped me better for case discussions than re-reading slides ever did.", g:"linear-gradient(135deg, var(--cy), var(--pink))" },
-  ]
-  return (
-    <section className="section">
-      <Words text="Who it's for" />
-      <div className="testi-grid">
-        {quotes.map((q,i)=>(
-          <Reveal key={i} index={i}>
-            <Tilt className="testi-card" strength={5}>
-              <p>"{q.text}"</p>
-              <div className="testi-person">
-                <Avatar name={q.name} gradient={q.g} />
-                <div>
-                  <div className="testi-name">{q.name}</div>
-                  <div className="testi-role">{q.role}</div>
-                </div>
-              </div>
-            </Tilt>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 function FAQ(){
   const [open, setOpen] = useState(null)
   const faqs = [
     { q:"Is my document private?", a:"Your PDFs are tied to your account. To answer your questions, parts of the text are sent to an AI provider (Groq). A copy for page highlighting stays only in your browser. Please don't upload anything you aren't allowed to share." },
-    { q:"What files can I upload?", a:"PDFs up to 50 MB. Scanned PDFs that are just images aren't readable yet. Paste a YouTube link separately for video notes." },
-    { q:"Is it free?", a:"Yes, everything is free right now. A Pro plan is planned for cloud sync and scanned PDFs, but it isn't on sale yet." },
+    { q:"What files can I upload?", a:"PDFs up to 50 MB. Text PDFs work best. Scanned image-only PDFs may not be readable. Paste a YouTube link separately for video notes." },
+    { q:"Is it free?", a:"Yes, everything is free right now, within a daily limit of AI requests. A Pro plan is planned but isn't on sale yet." },
     { q:"Which languages does it answer in?", a:"English, Hinglish and Hindi. Switch any time from the sidebar or Settings." },
-    { q:"Can the AI be wrong?", a:"Yes. It can misread a page or make mistakes, so check important facts against your source. Answers link to the closest matching page of your PDF to make that easy." },
-    { q:"Does it work offline?", a:"You can install it as an app. Saved notes, decks and your library open offline, but AI answers need an internet connection." },
+    { q:"Can the AI be wrong?", a:"Yes. It can misread a page or make mistakes, so check important facts against your source. Marks, predictions and scores are estimates for practice." },
+    { q:"Is my camera recorded?", a:"No. Live Interview and Debate can show your camera only to you. If you turn on attention tracking, a model running inside your browser estimates whether you are looking at the screen and shows you a short summary. Video is never saved or uploaded, and the result is a rough practice indicator, not proof of anything." },
+    { q:"Who can see my progress?", a:"Only you, unless you choose to share: a study circle shows your display name and weekly points, a class you join shows your teacher your topic accuracy, and a Parent Link shows a weekly summary to whoever you give it to. You can leave or stop any of them." },
+    { q:"Does it work offline?", a:"You can install it as an app. Saved notes, flashcards, the planner and your library open offline, but AI answers, voice tutors and sync need an internet connection." },
     { q:"Do I need to sign up to try it?", a:"You can try the sample demo on this page without an account. Uploading your own document needs a free account." },
   ]
   return (

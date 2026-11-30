@@ -344,10 +344,12 @@ ok("parent view works w/o login, sanitized", v["name"] == "Ribtik" and v["avg"] 
 ok("same token on refresh", c5.post("/parent/link", json={"snapshot": {**snap, "actions": 31}}).json()["token"] == t1 and c5.get(f"/parent/{t1}").json()["snapshot"]["actions"] == 31)
 ok("bad token 404", c5.get("/parent/not_a_real_token_x").status_code == 404 and c5.get("/parent/a").status_code == 404)
 c5.delete("/parent/link"); ok("revoked link dies", c5.get(f"/parent/{t1}").status_code == 404)
+CUR["u"] = {"id": 7, "name": "R"}; tc = c3.post("/class/create", json={"name": "Purge me"}).json()["code"]; CUR["u"] = {"id": 8, "name": "S"}; c3.post("/class/join", json={"code": tc})
 # account purge removes everything
 main.purge_user_data(7, "r@x.com")
 c2 = db_check = main.db.connect("main")
 left = [c2.execute(f'select count(*) from {t_} where "user"=?', ("7",)).fetchone()[0] for t_ in ("docs", "chunks", "usage", "feedback", "errors", "uploads", "shares")]
-c2.close(); ok("purge clears all tables", left == [0] * 7, left)
+left2 = [c2.execute("select count(*) from classes where code=?", (tc,)).fetchone()[0], c2.execute("select count(*) from class_members where code=?", (tc,)).fetchone()[0]]
+c2.close(); ok("purge clears all tables", left == [0] * 7, left); ok("purge removes classes the user taught", left2 == [0, 0], left2)
 print("\n" + ("ALL PASSED" if not fails else f"{len(fails)} FAILED: {fails}"))
 sys.exit(1 if fails else 0)

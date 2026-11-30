@@ -604,26 +604,29 @@ export const FUN_META = {
 }
 
 export const SIDEBAR_GROUPS = [
-  { label:"Study", items:[
-    ["chat","💬"],["notes","📝"],["flashcards","🗂️"],["eli5","🧸"],["map","🕸️"],["multipdf","📚"],["mnemonics","🧠"],["bookmarks","🔖"],
+  { label:"Learn", items:[
+    ["chat","💬"],["notes","📝"],["flashcards","🗂️"],["eli5","🧸"],["explain3","🎚️"],["map","🕸️"],["mindmap","🧠"],["knowledge","🌌"],["multipdf","📚"],["mnemonics","🧠"],["cheatsheet","📄"],["factflash","📌"],["audio","🎧"],["youtube","📺"],["bookmarks","🔖"],
   ]},
   { label:"Practice", items:[
-    ["quiz","🎯"],["pyq","📜"],["vocabquiz","🔤"],["srs","🔁"],["interview","🎤"],["debate","⚖️"],["difficulty","📊"],["typing","⌨️"],
+    ["quiz","🎯"],["pyq","📜"],["exam","📝"],["srs","🔁"],["predictor","🔮"],["answerwrite","📝"],["handcheck","✍️"],["vocabquiz","🔤"],["daily","🔥"],["difficulty","📊"],
+  ]},
+  { label:"Speak & Interview", items:[
+    ["interview","🎤"],["debate","⚖️"],["voice","🎙️"],["teachback","🧑‍🏫"],
+  ]},
+  { label:"Doubts", items:[
+    ["photodoubt","📸"],["doubts","📥"],
+  ]},
+  { label:"Plan & Track", items:[
+    ["coach","⏳"],["syllabus","✅"],["planner","🧭"],["studyplan","🗓️"],["examday","🎒"],["pomodoro","⏱️"],["weakspots","🎯"],["report","📊"],["achievements","🏆"],["scores","📈"],
+  ]},
+  { label:"Together", items:[
+    ["circle","👥"],["room","📚"],["duel","⚔️"],["classroom","🏫"],["parentlink","👨‍👩‍👧"],
   ]},
   { label:"Code", items:[
     ["codegen","🤖"],["debugger","🐞"],["reviewer","🔍"],["algorithm","📈"],["codequiz","💻"],
   ]},
-  { label:"Tools", items:[
-    ["youtube","📺"],["essay","✍️"],["compare","⚔️"],["image","🖼️"],["studyplan","🗓️"],["pomodoro","⏱️"],["prompt","⚙️"],["theme","🎨"],["reading","📖"],
-  ]},
-  { label:"Smart Lab", items:[
-    ["coach","⏳"],["teachback","🧑‍🏫"],["cheatsheet","📄"],["photodoubt","📸"],["mindmap","🧠"],["predictor","🔮"],["handcheck","✍️"],["daily","🔥"],["classroom","🏫"],["syllabus","✅"],["doubts","📥"],["explain3","🎚️"],["answerwrite","📝"],["factflash","📌"],["examday","🎒"],["parentlink","👨‍👩‍👧"],["circle","👥"],["audio","🎧"],["room","📚"],["duel","⚔️"],["knowledge","🌌"],["weakspots","🎯"],["exam","📝"],["voice","🎙️"],
-  ]},
-  { label:"Progress", items:[
-    ["achievements","🏆"],["scores","📈"],
-  ]},
-  { label:"Workspace", items:[
-    ["planner","🧭"],["swipe","👆"],["listen","🎧"],["sketch","✏️"],["mynotes","🗒️"],["pdfsearch","🔎"],["report","📊"],["library","📚"],["settings","⚙️"],
+  { label:"More", items:[
+    ["essay","✍️"],["compare","⚔️"],["image","🖼️"],["prompt","⚙️"],["theme","🎨"],["reading","📖"],["typing","⌨️"],["swipe","👆"],["listen","🎧"],["sketch","✏️"],["mynotes","🗒️"],["pdfsearch","🔎"],["library","📚"],["settings","⚙️"],
   ]},
 ]
 

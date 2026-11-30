@@ -123,9 +123,9 @@ export function Pricing({ onStart }){
           <h3>Free</h3>
           <div className="pr-price"><b>₹0</b><span>forever</span></div>
           <ul>
-            <li>All study tools: chat, notes, quizzes, flashcards, exams</li>
+            <li>All study tools: chat, notes, quizzes, flashcards, mocks, interviews, debates</li>
             <li>English, Hinglish and Hindi answers</li>
-            <li>Progress, goals and notes saved on your device</li>
+            <li>Progress and notes saved on your device and synced to your account</li>
             <li>Install as an app, backups and exports</li>
           </ul>
           <button className="btn btn-p" onClick={onStart}>Start free</button>
@@ -136,8 +136,8 @@ export function Pricing({ onStart }){
           <div className="pr-price"><b>₹199</b><span>/ month, planned</span></div>
           <ul>
             <li>Everything in Free</li>
-            <li>Cloud sync across your devices</li>
-            <li>Scanned-PDF reading (OCR) and larger files</li>
+            <li>Higher daily AI limits</li>
+            <li>More natural cloud voices</li>
             <li>Weekly progress report by email</li>
           </ul>
           <button className="btn btn-ghost" disabled>Not available yet</button>
@@ -150,7 +150,7 @@ export function Pricing({ onStart }){
 
 /* ---------- landing: comparison ---------- */
 export function Compare(){
-  const rows = [["Ask questions about your PDF", true, true],["Quizzes and timed mock exams", false, true],["Flashcards with spaced-repetition reminders", false, true],["Tracks your weak topics", false, true],["Hinglish and Hindi answers", false, true],["Sources linked to PDF pages (approximate)", false, true],["Daily goals, streaks and levels", false, true]]
+  const rows = [["Ask questions about your PDF", true, true],["Quizzes and timed mock exams", false, true],["Flashcards with spaced-repetition reminders", false, true],["Tracks your weak topics", false, true],["Hinglish and Hindi answers", false, true],["Sources linked to PDF pages (approximate)", false, true],["Daily goals, streaks and levels", false, true],["Voice interview and debate with a face", false, true],["Photo doubts and handwriting marking", false, true],["Classroom view for teachers", false, true]]
   return (
     <section className="section compare">
       <Words text="Chatting with a PDF is the start. Not the whole thing." />
@@ -212,7 +212,7 @@ export function Checklist({ activity }){
   const [scores] = useLocalState("ml_scores", [])
   const [g] = useLocalState("ml_goals", { daily:5, exam:null })
   const [notes] = useLocalState("ml_mynotes", [])
-  const lab = ["knowledge", "weakspots", "exam", "voice"]
+  const lab = ["knowledge", "weakspots", "exam", "voice", "mindmap", "photodoubt", "daily", "syllabus", "predictor", "debate"]
   const items = [
     { t:"Upload your first PDF", ok: !!doc, to:"Home" },
     { t:"Take a quiz", ok: scores.length > 0, to:"quiz" },
@@ -385,9 +385,9 @@ export function Logo({ size = 28, id = "lgm" }){
 
 export function Roadmap(){
   const cols = [
-    { h:"Shipped", c:"ok", items:["Chat, notes, flashcards, quizzes","Timed mock exams (NEET, JEE, UPSC styles)","Weak-spot tracking and knowledge map","Hinglish and Hindi answers, voice tutor","Spaced repetition, goals, streaks, levels","Document library, exports, backups, PWA"] },
-    { h:"Building", c:"wip", items:["Streaming answers as they are written","Exact page citations from the server"] },
-    { h:"Planned", c:"plan", items:["Cloud sync across devices","Scanned-PDF reading (OCR)","Password reset and email verification","Pro plan"] },
+    { h:"Shipped", c:"ok", items:["Chat, notes, flashcards, quizzes, timed mocks (NEET, JEE, UPSC styles)","PYQ practice, weak-spot radar, mind map and 3D knowledge map","Live Interview and Debate with Aria and Pari: voice, camera, eye-contact check","Photo doubt, handwriting check, doubt inbox, answer writing trainer","Exam coach, syllabus tracker, exam predictor, exam-day checklist","Daily Challenge, duels, study circles, study room, classroom for teachers","Spaced repetition, streaks, levels, reminders, Parent Link","Cloud sync, Hinglish and Hindi, install as an app"] },
+    { h:"Building", c:"wip", items:["More natural cloud voices for Aria and Pari","Email verification for new accounts"] },
+    { h:"Planned", c:"plan", items:["Reliable scanned-PDF reading (OCR)","Weekly progress email","Pro plan"] },
   ]
   return (
     <section className="section roadmap" id="roadmap">

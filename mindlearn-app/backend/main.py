@@ -313,6 +313,13 @@ def purge_user_data(uid, email=None):
     try:
         for t in ("docs", "active", "usage", "chunks", "feedback", "errors", "uploads", "shares", "circle_members", "push_subs", "class_members", "daily_ans", "parent_links"):
             c.execute(f'delete from {t} where "user"=?', (str(uid),))
+        # classes this user taught go away with their members; empty circles are removed
+        try:
+            c.execute("delete from class_members where code in (select code from classes where owner=?)", (str(uid),))
+            c.execute("delete from classes where owner=?", (str(uid),))
+            c.execute("delete from circles where code not in (select code from circle_members)")
+        except Exception:
+            pass
         c.commit()
     finally:
         c.close()

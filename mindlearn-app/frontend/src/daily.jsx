@@ -10,9 +10,9 @@ export default function DailyTab(){
   const [d, setD] = useState(null), [err, setErr] = useState(""), [board, setBoard] = useState(null)
   const [sel, setSel] = useState(null), [busy, setBusy] = useState(false), [t, setT] = useState(0)
   const t0 = useRef(Date.now())
-  const loadBoard = ()=>api.get("/daily/board", { silent: true }).then(r=>setBoard(r.data)).catch(()=>{})
+  const loadBoard = ()=>api.get("/daily/board", { silent: true }).then(r=>setBoard(Array.isArray(r.data?.top) ? r.data : null)).catch(()=>{})
   useEffect(()=>{
-    api.get("/daily", { silent: true }).then(r=>{ setD(r.data); t0.current = Date.now(); if(r.data.done) loadBoard() })
+    api.get("/daily", { silent: true }).then(r=>{ if(!Array.isArray(r.data?.options)) throw new Error("shape"); setD(r.data); t0.current = Date.now(); if(r.data.done) loadBoard() })
       .catch(e=>setErr(e?.response?.data?.detail || "Aaj ka challenge abhi load nahi hua. Thodi der baad try karo."))
   }, [])
   useEffect(()=>{ if(!d || d.done) return; const id = setInterval(()=>setT(Math.round((Date.now() - t0.current) / 1000)), 1000); return ()=>clearInterval(id) }, [d])

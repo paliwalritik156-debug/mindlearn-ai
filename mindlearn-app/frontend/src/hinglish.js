@@ -24,7 +24,7 @@ const T = {
   report:["Weekly Report","Tumhara hafta kaisa gaya."], library:["Document Library","Upload kiye saare PDFs, ek click door."],
   settings:["Settings","Apne hisaab se banao."], voice:["Voice Tutor","Bas bolo. Wo jawab dega."], codequiz:["Code Quiz","Isse pehle ki wo tumhe debug kare."],
 }
-const G = { Study:"Padhai", Practice:"Practice", Code:"Code", Tools:"Tools", "Smart Lab":"Smart Lab", Progress:"Progress", Workspace:"Workspace" }
+const G = { Learn:"Seekho", Practice:"Practice", "Speak & Interview":"Bolo aur Interview", Doubts:"Doubts", "Plan & Track":"Plan aur Progress", Together:"Dosto ke saath", Code:"Code", More:"Aur tools" }
 const orig = { meta:{}, groups:SIDEBAR_GROUPS.map(g=>g.label) }
 Object.entries(FUN_META).forEach(([k, v])=>{ orig.meta[k] = { title:v.title, tag:v.tag } })
 
