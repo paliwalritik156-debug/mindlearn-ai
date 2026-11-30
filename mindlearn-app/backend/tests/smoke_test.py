@@ -203,6 +203,8 @@ ok("photo doubt rejects non-image", c.post("/doubt/photo", json={"image": "http:
 ok("photo doubt rejects huge", c.post("/doubt/photo", json={"image": "data:image/png;base64," + "A" * 4_600_000}).status_code == 413)
 main._vision = _FakeVision(boom=True); ok("photo doubt model error -> 502", c.post("/doubt/photo", json={"image": IMG}).status_code == 502)
 main._vision = _FakeVision("  ");  ok("photo doubt empty -> 502", c.post("/doubt/photo", json={"image": IMG}).status_code == 502)
+main._vision = _FakeVision("Written: force\nMarks: 3/5\nTip: add units")
+r = c.post("/doubt/photo", json={"image": IMG, "note": "Maximum marks: 5", "mode": "grade"}); ok("handwriting grade returns marks", r.status_code == 200 and "Marks: 3/5" in r.json()["answer"], r.text)
 main._vision = None
 
 

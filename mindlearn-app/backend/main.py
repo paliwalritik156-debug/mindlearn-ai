@@ -696,6 +696,7 @@ class PhotoDoubtRequest(BaseModel):
     image: str                 # data URL (jpeg/png) from the browser, already downscaled
     note: str = ""
     language: str = "English"
+    mode: str = "solve"        # solve | grade
 
 VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
 _vision = None
@@ -712,7 +713,14 @@ def doubt_photo(req: PhotoDoubtRequest, user: dict = Depends(ai_guard)):
     if _vision is None:
         _vision = ChatGroq(model=VISION_MODEL, temperature=0.2, groq_api_key=os.getenv("GROQ_API_KEY"))
     note = (req.note or "").strip()[:300]
-    prompt = ("You are a patient tutor. The image has a study question (maybe handwritten). First write what you read as 'Question:' in one or two lines, "
+    if req.mode == "grade":
+        prompt = ("You are a fair, strict-but-kind examiner. The image is a student's handwritten answer. "
+                  "Output plain lines in this order: 'Written:' (what you can read, short), 'Marks: X/Y' (use the maximum marks given), "
+                  "'Earned marks for:' (2-4 short bullets), 'Lost marks because:' (2-4 short bullets), 'Better answer:' (a short model answer), 'Tip:' (one line). "
+                  "If the photo is unreadable, say so plainly and give no marks; never guess. "
+                  + (f"{note}. " if note else "Maximum marks: 5. ") + f"Language: {req.language}.")
+    else:
+      prompt = ("You are a patient tutor. The image has a study question (maybe handwritten). First write what you read as 'Question:' in one or two lines, "
               "then solve it step by step with short numbered steps, then give 'Final answer:' and one line 'Concept:'. "
               "If the photo is unreadable or has no question, say so plainly and ask for a clearer photo; never guess. "
               + (f"Student note: {note}. " if note else "") + f"Language: {req.language}.")

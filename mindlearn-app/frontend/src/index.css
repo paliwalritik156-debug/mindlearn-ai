@@ -2211,3 +2211,16 @@ html.light .story-step{opacity:.62}
 html.light .story-step.on{opacity:1}
 html.light .story-step h3{color:#3a1d0a}
 html.light .story-step p{color:#6b4a35}
+
+/* v59 */
+.mm-wrap{overflow:auto;border:1px solid rgba(var(--v-rgb),.25);border-radius:16px;background:rgba(var(--v-rgb),.05);margin-top:10px}
+.mm-svg{display:block;width:100%;min-width:620px;height:auto}
+.mm-node{cursor:pointer;transition:opacity .2s}.mm-node:hover{opacity:.85}.mm-node.sel rect{stroke-width:4}
+.mm-t{pointer-events:none;font-weight:600;color:var(--text)}
+.mm-detail{margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid rgba(var(--v-rgb),.4);background:rgba(var(--v-rgb),.1)}
+.mm-detail p{margin:4px 0 0}
+.pr-item{display:grid;gap:3px;padding:10px 14px;border-radius:12px;border:1px solid var(--card-border);margin-top:8px;border-left:4px solid #94a3b8}
+.pr-item.high{border-left-color:#ef4444}.pr-item.medium{border-left-color:#f59e0b}
+.pr-tag{font-size:.75rem;font-weight:700;opacity:.85}.pr-item small{opacity:.75}
+html.light .mm-wrap{background:#fff7ee}html.light .mm-t{color:#3a1d0a}
+html.light .mm-detail{background:#fff1e0;color:#3a2410}
