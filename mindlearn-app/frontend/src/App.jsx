@@ -32,6 +32,8 @@ const StaticPage = lazyRetry(()=>import("./pages.jsx"))
 import { usePage, useHash, resetToken, isAdminRoute, sharedId, duelId, roomId } from "./route.js"
 const SharedPage = lazyRetry(()=>import("./share.jsx"))
 const RoomPage = lazyRetry(()=>import("./room.jsx").then(m=>({ default: m.RoomPage })))
+const ParentPage = lazyRetry(()=>import("./parentpage.jsx"))
+import { parentId } from "./parentpage.jsx"
 const DuelPage = lazyRetry(()=>import("./duel.jsx").then(m=>({ default: m.DuelPage })))
 import { FeedbackButton } from "./v30.jsx"
 const AdminPage = lazyRetry(()=>import("./v30.jsx"))
@@ -812,6 +814,8 @@ export default function App(){
 
       {roomId() ? (
         <Suspense fallback={null}><RoomPage id={roomId()} /></Suspense>
+      ) : parentId() ? (
+        <Suspense fallback={null}><ParentPage id={parentId()} /></Suspense>
       ) : duelId() ? (
         <Suspense fallback={null}><DuelPage id={duelId()} /></Suspense>
       ) : sharedId() ? (

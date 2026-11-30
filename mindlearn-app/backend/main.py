@@ -311,7 +311,7 @@ def purge_user_data(uid, email=None):
     shutil.rmtree(_persist_dir(uid), ignore_errors=True)
     c = _db()
     try:
-        for t in ("docs", "active", "usage", "chunks", "feedback", "errors", "uploads", "shares", "circle_members", "push_subs", "class_members", "daily_ans"):
+        for t in ("docs", "active", "usage", "chunks", "feedback", "errors", "uploads", "shares", "circle_members", "push_subs", "class_members", "daily_ans", "parent_links"):
             c.execute(f'delete from {t} where "user"=?', (str(uid),))
         c.commit()
     finally:
@@ -330,6 +330,8 @@ app.include_router(build_push_router(get_current_user))
 from class_router import build_class_router
 from daily_router import build_daily_router
 app.include_router(build_class_router(get_current_user))
+from parent_router import build_parent_router
+app.include_router(build_parent_router(get_current_user))
 app.include_router(build_daily_router(get_current_user, llm_json))
 
 # login, register, forgot/reset password, change password, delete account

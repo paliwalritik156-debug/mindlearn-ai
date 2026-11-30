@@ -781,6 +781,13 @@ const PredictorTab = lazy(()=>import("./predictor.jsx"))
 const HandCheckTab = lazy(()=>import("./handcheck.jsx"))
 const DailyTab = lazy(()=>import("./daily.jsx"))
 const ClassroomTab = lazy(()=>import("./classroom.jsx"))
+const SyllabusTab = lazy(()=>import("./syllabus.jsx"))
+const DoubtsTab = lazy(()=>import("./doubts.jsx"))
+const Explain3Tab = lazy(()=>import("./explain3.jsx"))
+const AnswerWriteTab = lazy(()=>import("./answerwrite.jsx"))
+const FactFlashTab = lazy(()=>import("./factflash.jsx"))
+const ExamDayTab = lazy(()=>import("./examday.jsx"))
+const ParentLinkTab = lazy(()=>import("./parentlink.jsx"))
 const CheatSheetTab = lazy(()=>import("./cheatsheet.jsx"))
 const DuelTab = lazy(()=>import("./duel.jsx"))
 const TeachBackTab = lazy(()=>import("./teachback.jsx"))
@@ -1069,7 +1076,7 @@ function getTabComponent(key){
     typing: TypingTestTab, mnemonics: MnemonicsTab, difficulty: DifficultyRater, srs: SpacedRepetitionTab,
     debate: DebateLive, reading: ReadingTrackerTab, multipdf: MultiPDFChat, codegen: CodeGeneratorTab,
     debugger: CodeDebuggerTab, reviewer: CodeReviewerTab, algorithm: AlgorithmVisualizerTab, codequiz: CodeQuizTab,
-    pyq: PyqTab, coach: CoachTab, circle: CircleTab, audio: AudioRevTab, room: RoomTab, photodoubt: PhotoDoubtTab, mindmap: MindMapTab, predictor: PredictorTab, handcheck: HandCheckTab, daily: DailyTab, classroom: ClassroomTab, cheatsheet: CheatSheetTab, duel: DuelTab, teachback: TeachBackTab, knowledge: ()=><KnowledgeMapTab Quiz={Quiz}/>, weakspots: ()=><WeakSpotsTab Quiz={Quiz}/>, exam: ExamTab, voice: VoiceTab, library: LibraryTab, settings: SettingsTab, mynotes: MyNotesTab, pdfsearch: PdfSearchTab, report: WeeklyReportTab, planner: PlannerTab, swipe: SwipeTab, listen: ListenTab, sketch: SketchTab,
+    pyq: PyqTab, coach: CoachTab, circle: CircleTab, audio: AudioRevTab, room: RoomTab, photodoubt: PhotoDoubtTab, mindmap: MindMapTab, predictor: PredictorTab, handcheck: HandCheckTab, daily: DailyTab, classroom: ClassroomTab, syllabus: SyllabusTab, doubts: DoubtsTab, explain3: Explain3Tab, answerwrite: AnswerWriteTab, factflash: FactFlashTab, examday: ExamDayTab, parentlink: ParentLinkTab, cheatsheet: CheatSheetTab, duel: DuelTab, teachback: TeachBackTab, knowledge: ()=><KnowledgeMapTab Quiz={Quiz}/>, weakspots: ()=><WeakSpotsTab Quiz={Quiz}/>, exam: ExamTab, voice: VoiceTab, library: LibraryTab, settings: SettingsTab, mynotes: MyNotesTab, pdfsearch: PdfSearchTab, report: WeeklyReportTab, planner: PlannerTab, swipe: SwipeTab, listen: ListenTab, sketch: SketchTab,
   }
   return map[key] || (()=> <div className="card">Coming soon.</div>)
 }
@@ -1442,7 +1449,7 @@ function HomeOverview({ user, activity, goTo, pins, togglePin, doc, setDoc, open
 
       <div className="home-section-head"><h3>Smart Lab <span className="new-badge">NEW</span></h3></div>
       <div className="lab-grid">
-        {[["coach","Exam date, countdown and a daily plan."],["teachback","Explain it to a confused AI student."],["cheatsheet","One-page revision sheet from your PDF."],["photodoubt","Snap a question, get step-by-step help."],["mindmap","Your chapter as a clickable map."],["predictor","Likely exam questions, ranked."],["handcheck","Photo of your answer, get marks."],["daily","One shared question a day. Fastest wins."],["classroom","Teachers see the class's weak topics."],["circle","Weekly leaderboard with your friends."],["audio","Listen to a 2-minute revision script."],["room","Study with a friend on one shared timer."],["duel","Challenge a friend to a 1v1 quiz."],["knowledge","Explore your PDF as a 3D galaxy of ideas."],["weakspots","Radar of the topics you keep missing."],["exam","Timed paper with negative marking."],["voice","Talk to your tutor, hands-free."]].map(([k,d])=>(
+        {[["coach","Exam date, countdown and a daily plan."],["teachback","Explain it to a confused AI student."],["cheatsheet","One-page revision sheet from your PDF."],["photodoubt","Snap a question, get step-by-step help."],["mindmap","Your chapter as a clickable map."],["predictor","Likely exam questions, ranked."],["handcheck","Photo of your answer, get marks."],["daily","One shared question a day. Fastest wins."],["classroom","Teachers see the class's weak topics."],["syllabus","Tick off topics, see your daily pace."],["doubts","Park every doubt, solve it later."],["explain3","One topic, three levels."],["answerwrite","Write an answer, get marks."],["factflash","Formula and fact cards from your PDF."],["examday","Checklist and calm for exam day."],["parentlink","A private weekly progress link for family."],["circle","Weekly leaderboard with your friends."],["audio","Listen to a 2-minute revision script."],["room","Study with a friend on one shared timer."],["duel","Challenge a friend to a 1v1 quiz."],["knowledge","Explore your PDF as a 3D galaxy of ideas."],["weakspots","Radar of the topics you keep missing."],["exam","Timed paper with negative marking."],["voice","Talk to your tutor, hands-free."]].map(([k,d])=>(
           <div key={k} className="lab-card" role="button" tabIndex={0} onKeyDown={kbd(()=>goTo(k))} onClick={()=>goTo(k)}>
             <span className="lab-icon">{ICON_BY_KEY[k]}</span>
             <div><b>{FUN_META[k].title}</b><span>{d}</span></div>

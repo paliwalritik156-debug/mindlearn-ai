@@ -333,6 +333,17 @@ bd = c3.get("/daily/board").json(); ok("board: 1 on top, 2 answered", len(bd["to
 CUR["u"] = {"id": 31, "name": "Neha"}; ok("done state shows result", c3.get("/daily").json()["result"]["correct"])
 c4 = main.db.connect("main"); c4.execute("delete from daily_q"); c4.commit(); c4.close(); LLM["bad"] = True
 ok("invalid AI question -> 503", c3.get("/daily").status_code == 503)
+# --- v61: parent link ---
+import parent_router as pa
+app3 = FastAPI(); app3.include_router(pa.build_parent_router(getu)); c5 = TestClient(app3)
+CUR["u"] = {"id": 41, "name": "Kid"}
+snap = {"name": "Ri<b>tik", "actions": 30, "quizzes": 4, "streak": 5, "avg": 72, "days": [1, 2, 3, 4, 5, 6, 7, 8], "weak": [{"topic": "Algebra", "acc": 30}], "email": "x@y.com", "chat": "secret"}
+t1 = c5.post("/parent/link", json={"snapshot": snap}).json()["token"]
+v = c5.get(f"/parent/{t1}").json()["snapshot"]
+ok("parent view works w/o login, sanitized", v["name"] == "Ribtik" and v["avg"] == 72 and len(v["days"]) == 7 and "email" not in v and "chat" not in v, v)
+ok("same token on refresh", c5.post("/parent/link", json={"snapshot": {**snap, "actions": 31}}).json()["token"] == t1 and c5.get(f"/parent/{t1}").json()["snapshot"]["actions"] == 31)
+ok("bad token 404", c5.get("/parent/not_a_real_token_x").status_code == 404 and c5.get("/parent/a").status_code == 404)
+c5.delete("/parent/link"); ok("revoked link dies", c5.get(f"/parent/{t1}").status_code == 404)
 # account purge removes everything
 main.purge_user_data(7, "r@x.com")
 c2 = db_check = main.db.connect("main")
