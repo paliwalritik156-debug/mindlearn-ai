@@ -7,8 +7,8 @@ describe("v61", () => {
     expect(syl.units.length).toBe(2); expect(syl.units[0].topics.length).toBe(2); expect(parseSyllabus({})).toBeNull()
     let s = toggleTopic(syl, 0, 0); expect(progress(s)).toEqual({ total: 3, done: 1, left: 2, pct: 33 })
     expect(syl.units[0].topics[0].done).toBe(false)
-    expect(paceText(s, 4)).toContain("roz 1 topic"); expect(paceText(s, null)).toContain("Exam date"); expect(paceText(s, 0)).toContain("aa chuka")
-    s = toggleTopic(toggleTopic(s, 0, 1), 1, 0); expect(paceText(s, 5)).toContain("khatam")
+    expect(paceText(s, 4)).toContain("1 topic a day"); expect(paceText(s, null)).toContain("exam date"); expect(paceText(s, 0)).toContain("already over")
+    s = toggleTopic(toggleTopic(s, 0, 1), 1, 0); expect(paceText(s, 5)).toContain("complete")
     expect(paceText(syl, 1)).not.toContain("tight"); const big = { units: [{ id: "a", name: "A", topics: Array.from({ length: 12 }, (_, i)=>({ t: "t" + i, done: false })) }] }; expect(paceText(big, 2)).toContain("tight")
   })
   it("doubts dedupe and count", () => {

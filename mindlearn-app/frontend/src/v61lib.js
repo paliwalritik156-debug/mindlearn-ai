@@ -21,11 +21,11 @@ export function progress(s){
 export function paceText(s, daysLeft){
   const p = progress(s)
   if(!p.total) return ""
-  if(p.left === 0) return "🎉 Poora syllabus khatam! Ab revision aur mock tests."
-  if(daysLeft == null) return `${p.left} topics baaki hain. Exam date Exam Coach me daalo to roz ka target bataunga.`
-  if(daysLeft <= 0) return `${p.left} topics baaki hain par exam aa chuka/aaj hai. Sabse zaroori topics pehle.`
+  if(p.left === 0) return "🎉 Syllabus complete. Now revision and mock tests."
+  if(daysLeft == null) return `${p.left} topics left. Set your exam date in Exam Coach to get a daily target.`
+  if(daysLeft <= 0) return `${p.left} topics left, but your exam is here or already over. Do the most important topics first.`
   const per = p.left / daysLeft
-  return `${p.left} topics baaki, ${daysLeft} din bache: roz ${per <= 1 ? "1 topic" : Math.ceil(per) + " topics"} karo${per > 4 ? " (kaafi tight hai, weak/zaroori topics pehle)" : ""}.`
+  return `${p.left} topics left, ${daysLeft} days to go: do ${per <= 1 ? "1 topic" : Math.ceil(per) + " topics"} a day${per > 4 ? " (that is tight, so start with weak and important topics)" : ""}.`
 }
 export const toggleTopic = (s, uidx, tidx)=>({ units: s.units.map((u, i)=>i !== uidx ? u : { ...u, topics: u.topics.map((t, j)=>j === tidx ? { ...t, done: !t.done } : t) }) })
 
@@ -64,13 +64,13 @@ export function nextDeck(queue, known){ const [h, ...rest] = queue; return known
 
 /* ---- exam day checklist ---- */
 export const CHECKLISTS = {
-  d3: { title: "3 din pehle", items: ["Naya topic mat shuru karo, sirf revision", "Cheat-sheet/formula sheet ek baar poori dekho", "1 mock paper time lagakar do", "Weak topics ke 5 sawal rozana", "Admit card/ID ki jagah pakki karo", "Exam centre ka route dekh lo"] },
-  d1: { title: "Ek din pehle", items: ["Sirf formulas, dates aur short notes dekho", "Bag taiyaar: admit card, ID, 2 pen, pencil, water", "Kapde aur alarm set (2 alarm)", "Jaldi so jao, raat ko naya kuch mat padho", "Phone me exam ke baad ke plan hata do, sirf exam sochna"] },
-  d0: { title: "Exam ki subah", items: ["Halka nashta, paani piyo", "Admit card + ID bag me dekho", "30 min pehle pahunchne ka plan", "Paper milte hi poora ek baar padho", "Pehle jo aata hai wo karo, atko to aage badho"] },
-  prep: { title: "Taiyari ka waqt", items: ["Syllabus tracker me baaki topics dekho", "Roz Daily Challenge + SRS cards", "Har hafte ek mock", "Weak-Spot Radar ke topics pehle"] },
+  d3: { title: "3 days before", items: ["Don't start new topics, just revise", "Go through your formula sheet once, fully", "Take 1 timed mock paper", "5 questions on weak topics every day", "Confirm where your admit card and ID are", "Check the route to the exam centre"] },
+  d1: { title: "The day before", items: ["Look only at formulas, dates and short notes", "Pack your bag: admit card, ID, 2 pens, pencil, water", "Lay out your clothes and set 2 alarms", "Sleep early; don't study anything new tonight", "Park plans for after the exam and focus only on the exam"] },
+  d0: { title: "Exam morning", items: ["Eat a light breakfast and drink water", "Check your admit card and ID are in the bag", "Plan to reach 30 minutes early", "Read the whole paper once as soon as you get it", "Do what you know first; if you get stuck, move on"] },
+  prep: { title: "Preparation time", items: ["Check the remaining topics in Syllabus Tracker", "Daily Challenge and SRS cards every day", "One mock every week", "Weak-Spot Radar topics first"] },
 }
 export function phaseOf(days){ return days == null || days > 3 ? "prep" : days >= 2 ? "d3" : days === 1 ? "d1" : days === 0 ? "d0" : "prep" }
-export const BREATH = [["Saans lo", 4], ["Roko", 4], ["Chhodo", 6]]
+export const BREATH = [["Breathe in", 4], ["Hold", 4], ["Breathe out", 6]]
 
 /* ---- parent snapshot (no email, no content) ---- */
 export function parentSnapshot({ name, weak, activity, scores, streak, now = Date.now() }){

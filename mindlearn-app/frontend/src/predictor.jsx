@@ -12,19 +12,19 @@ export default function PredictorTab(){
     try{
       const l = parsePredictor(parseJSONLoose(await askText(predictorPrompt(focus.trim(), getOutLang() !== "en"))))
       if(!l.length) throw new Error("none"); setItems(l)
-    }catch(e){ toast("Predict nahi ho paya. PDF upload hai? Dobara try karo.") }
+    }catch(e){ toast("Couldn't predict questions. Make sure a PDF is uploaded, then try again.") }
     setBusy(false)
   }
   return (
     <div className="card tb" data-testid="predictor">
       <h3>🔮 Exam Predictor</h3>
-      <p>Tumhare PDF me jo cheezein zyada zor dekar likhi hain, unse AI andaza lagata hai ki kaunse sawal aa sakte hain.</p>
+      <p>The AI looks at what your PDF stresses most and guesses which questions could come up.</p>
       <label>Focus (optional)<input value={focus} onChange={e=>setFocus(e.target.value)} maxLength={80} placeholder="e.g. Unit 2" /></label>
-      <div className="duel-actions"><button type="button" className="btn btn-p" onClick={make} disabled={busy}>{busy ? <Spin /> : items.length ? "Dobara predict" : "Predict questions"}</button></div>
+      <div className="duel-actions"><button type="button" className="btn btn-p" onClick={make} disabled={busy}>{busy ? <Spin /> : items.length ? "Predict again" : "Predict questions"}</button></div>
       {items.map((x, i)=>(
-        <div key={i} className={"pr-item " + x.chance} data-testid="pr-item"><span className="pr-tag">{TAG[x.chance]}</span><b>{x.question}</b>{x.topic && <small>Topic: {x.topic}</small>}{x.why && <small>Kyun: {x.why}</small>}</div>
+        <div key={i} className={"pr-item " + x.chance} data-testid="pr-item"><span className="pr-tag">{TAG[x.chance]}</span><b>{x.question}</b>{x.topic && <small>Topic: {x.topic}</small>}{x.why && <small>Why: {x.why}</small>}</div>
       ))}
-      {items.length > 0 && <p className="coach-note">Ye sirf andaza hai, guarantee nahi. Poora syllabus padhna zaroori hai. Predictor bas time kam ho to priority batata hai.</p>}
+      {items.length > 0 && <p className="coach-note">This is only a guess, not a guarantee. You still need to study the full syllabus. The predictor just helps you prioritise when time is short.</p>}
     </div>
   )
 }

@@ -10,7 +10,7 @@ describe("v60", () => {
   })
   it("heat colours + labels", () => { expect(heat(10)).toBe("#ef4444"); expect(heat(90)).toBe("#22c55e"); expect(heat(null)).toBe("#64748b"); expect(heatLabel(50)).toBe("weak") })
   it("class summary", () => {
-    expect(classSummary({ n: 0 })).toContain("koi student")
+    expect(classSummary({ n: 0 })).toContain("No students")
     expect(classSummary({ n: 2, topics: [{ topic: "Algebra", acc: 33, attempts: 15 }, { topic: "Optics", acc: 90, attempts: 9 }] })).toContain("Algebra (33%)")
   })
   it("daily streak counts consecutive days, tolerates not-yet-today", () => {

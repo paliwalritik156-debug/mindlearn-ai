@@ -51,7 +51,7 @@ function MiniQ({ q, exam, idKey, onVerdict }){
   const [why, setWhy] = useState("")
   const [whyBusy, setWhyBusy] = useState(false)
   const t0 = useRef(Date.now())
-  const askWhy = async ()=>{ setWhyBusy(true); try{ setWhy(await askText(whyWrongPrompt(q.question, pick, res?.correct || q.answer, getOutLang() !== "en"))) }catch(e){ toast("Explain nahi ho paya, dobara try karo.") } setWhyBusy(false) }
+  const askWhy = async ()=>{ setWhyBusy(true); try{ setWhy(await askText(whyWrongPrompt(q.question, pick, res?.correct || q.answer, getOutLang() !== "en"))) }catch(e){ toast("Couldn't explain this one. Try again.") } setWhyBusy(false) }
   useEffect(()=>{ setWhy(""); setPick(null); setRes(null); setSol(null); t0.current = Date.now() }, [idKey])
   function finish(o, correct){
     const ok = sameOpt(o, correct)
@@ -82,7 +82,7 @@ function MiniQ({ q, exam, idKey, onVerdict }){
       {res && <div className={"pyq-res " + (res.ok ? "ok" : "bad")}>{res.ok ? "✅ Correct" : "❌ Not quite"}</div>}
       <div className="pyq-acts">
         {!res && pick && !q.answer && <button className="btn btn-p" disabled={busy} onClick={check} data-testid="miniq-check">{busy ? <Spin /> : "Check my answer"}</button>}
-        {res && !res.ok && pick && !why && <button className="btn" disabled={whyBusy} onClick={askWhy} data-testid="why-wrong">{whyBusy ? <Spin /> : "🧠 Mujhse galti kyun hui?"}</button>}
+        {res && !res.ok && pick && !why && <button className="btn" disabled={whyBusy} onClick={askWhy} data-testid="why-wrong">{whyBusy ? <Spin /> : "🧠 Why did I get it wrong?"}</button>}
         {res && !q.explanation && !sol && <button className="btn" disabled={busy} onClick={loadSol}>{busy ? <Spin /> : "💡 Show solution"}</button>}
       </div>
       {why && <div className="pyq-sol" data-testid="why-text"><p>🧠 {why}</p></div>}
@@ -165,9 +165,9 @@ function RevengeView({ queue, setQueue, goto, exam }){
   const cur = item && queue.find(x=>x.id === item.id)
   return (
     <div data-testid="revenge">
-      <p className="pyq-note" style={{ marginTop: 0 }}><b>{due.length}</b> due now · {waiting.length} waiting · {mastered} mastered 🏆</p>
+      <p className="pyq-note" style={{ marginTop: 0 }}><b>{due.length}</b> due now · {waiting.length} waiting · {mastered} mastered</p>
       {!item ? (
-        <div className="pyq-empty">All caught up. 🎉 {waiting[0] ? `Next review in ${daysUntil(waiting[0].due, now)} day(s).` : ""}<div style={{ marginTop: 10 }}><button className="btn" onClick={()=>goto("practice")}>Practise a paper</button></div></div>
+        <div className="pyq-empty">All caught up. {waiting[0] ? `Next review in ${daysUntil(waiting[0].due, now)} day(s).` : ""}<div style={{ marginTop: 10 }}><button className="btn" onClick={()=>goto("practice")}>Practise a paper</button></div></div>
       ) : (
         <>
           <MiniQ key={item.id} q={item} exam={item.exam || exam} idKey={item.id} onVerdict={(ok, correct)=>{
@@ -177,7 +177,7 @@ function RevengeView({ queue, setQueue, goto, exam }){
           }} />
           {graded !== null && cur && (
             <div className={"pyq-res " + (graded ? "ok" : "bad")} data-testid="revenge-outcome">
-              {cur.mastered ? "🏆 Beaten for good. This question is mastered." : graded ? `Moved up. You'll see it again in ${daysUntil(cur.due)} day(s) (step ${cur.box + 1} of ${BOX_DAYS.length}).` : "Back to step 1. You'll see it again tomorrow."}
+              {cur.mastered ? "Beaten for good. This question is mastered." : graded ? `Moved up. You'll see it again in ${daysUntil(cur.due)} day(s) (step ${cur.box + 1} of ${BOX_DAYS.length}).` : "Back to step 1. You'll see it again tomorrow."}
             </div>
           )}
           {graded !== null && <TwinBox base={item} exam={item.exam || exam} onResult={ok=>{ if(ok) setQueue(q=>setItemField(q, item.id, { twinWins: (q.find(x=>x.id === item.id)?.twinWins || 0) + 1 })) }} />}
@@ -355,7 +355,7 @@ function Practice({ log, setLog, queue, setQueue }){
       )}
       {finished && (
         <div className="pyq-sum" data-testid="pyq-sum">
-          <h4>All attempted 🎉</h4>
+          <h4>All attempted</h4>
           <p>{stats.done ? `${stats.right} of ${stats.done} checked answers correct.` : "Tap “Show solution” on the questions to check them."}</p>
           {stats.weak.length > 0 && <p><b>Revise:</b> {stats.weak.map(([t, r, n])=>`${t} (${r}/${n})`).join(", ")}</p>}
         </div>
@@ -470,8 +470,8 @@ function MockView({ goto }){
         <div className="ad-stat"><div className="ad-n">{res.wrong}</div><div className="ad-l">Wrong</div></div>
         <div className="ad-stat"><div className="ad-n">{res.skipped}</div><div className="ad-l">Skipped</div></div>
       </div>
-      <button type="button" className="btn btn-sm" data-testid="share-card" onClick={async ()=>{ const r = await shareCard({ kind: "mock", big: `${res.pct}%`, sub: `${res.right} correct in ${fmtClock(res.used)}` }, "mock.png"); if(r === "downloaded") toast("Image download ho gayi 📤") }}>📤 Share card</button>
-      <p className="pyq-note">Time used: {fmtClock(res.used)} of {minutes} min.{res.added ? ` ${res.added} wrong answer${res.added > 1 ? "s were" : " was"} added to your Revenge Queue ⚔` : ""}</p>
+      <button type="button" className="btn btn-sm" data-testid="share-card" onClick={async ()=>{ const r = await shareCard({ kind: "mock", big: `${res.pct}%`, sub: `${res.right} correct in ${fmtClock(res.used)}` }, "mock.png"); if(r === "downloaded") toast("Image downloaded.") }}>📤 Share card</button>
+      <p className="pyq-note">Time used: {fmtClock(res.used)} of {minutes} min.{res.added ? ` ${res.added} wrong answer${res.added > 1 ? "s were" : " was"} added to your Revenge Queue.` : ""}</p>
       <h4>By topic (weakest first)</h4>
       {topics.map(t=><div className="dna-row" key={t.topic}><span className="dna-l">{t.topic}</span><div className="dna-bar"><i style={{ width: t.pct + "%" }} /></div><span className="dna-n">{t.right}/{t.n}</span></div>)}
       <h4>Review</h4>

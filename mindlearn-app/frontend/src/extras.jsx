@@ -242,7 +242,7 @@ export function WeeklyReportTab(){
       {top.length ? top.map(([k, n])=>(<div className="rep-row" key={k}><span>{FUN_META[k]?.title || k}</span><b>{n}</b></div>)) : <p className="profile-email">No activity yet this week.</p>}
       <h4 className="rep-h">Needs work</h4>
       {weak.length ? weak.map(t=>(<div className="rep-row" key={t.topic}><span>{t.topic}</span><b>{t.acc}%</b></div>)) : <p className="profile-email">Take a few quizzes and your weak topics show up here.</p>}
-      <div className="row-actions" style={{marginTop:16}}><button className="btn btn-p btn-sm" onClick={pdf}>🖨 Save as PDF</button> <button className="btn btn-sm" data-testid="week-card" onClick={async ()=>{ const r = await shareCard(weekCard({ actions: acts.length, streak: st, avg }), "week.png"); if(r === "downloaded") toast("Image download ho gayi. Ghar walon ko WhatsApp kar do 📤") }}>📤 Share weekly card</button></div>
+      <div className="row-actions" style={{marginTop:16}}><button className="btn btn-p btn-sm" onClick={pdf}>🖨 Save as PDF</button> <button className="btn btn-sm" data-testid="week-card" onClick={async ()=>{ const r = await shareCard(weekCard({ actions: acts.length, streak: st, avg }), "week.png"); if(r === "downloaded") toast("Image downloaded. Send it to your family on WhatsApp.") }}>📤 Share weekly card</button></div>
     </div>
   )
 }

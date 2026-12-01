@@ -431,7 +431,7 @@ function Flashcards(){
       <div className="tool-actions">
         <button className="btn btn-p" disabled={loading} onClick={gen}>{loading ? <Spin/> : (cards.length ? "Regenerate" : "Generate Flashcards")}</button>
         {cards.length>0 && <button className="btn btn-ghost" onClick={shuffle}>🔀 Shuffle</button>}
-        {cards.length>0 && <button className="btn btn-ghost" data-testid="to-srs" onClick={()=>{ try{ const r = addToSrs(cards, JSON.parse(localStorage.getItem("ml_srs") || "[]")); localStorage.setItem("ml_srs", JSON.stringify(r.list)); window.dispatchEvent(new CustomEvent("ml-ls", { detail: "ml_srs" })); toast(r.added ? `${r.added} card${r.added > 1 ? "s" : ""} added to Spaced Repetition 🔁` : "Ye cards already Spaced Repetition me hain") }catch(e){ toast("Couldn't add cards.", "error") } }} title="Review these cards on a schedule">🔁 Add to Spaced Repetition</button>}
+        {cards.length>0 && <button className="btn btn-ghost" data-testid="to-srs" onClick={()=>{ try{ const r = addToSrs(cards, JSON.parse(localStorage.getItem("ml_srs") || "[]")); localStorage.setItem("ml_srs", JSON.stringify(r.list)); window.dispatchEvent(new CustomEvent("ml-ls", { detail: "ml_srs" })); toast(r.added ? `${r.added} card${r.added > 1 ? "s" : ""} added to Spaced Repetition 🔁` : "These cards are already in Spaced Repetition") }catch(e){ toast("Couldn't add cards.", "error") } }} title="Review these cards on a schedule">🔁 Add to Spaced Repetition</button>}
         {cards.length>0 && <button className="btn btn-ghost" onClick={()=>downloadFile("mindlearn-flashcards.txt", cards.map(c=>String(c.q||"").replace(/\t|\n/g," ") + "\t" + String(c.a||"").replace(/\t|\n/g," ")).join("\n"))} title="Tab-separated: import into Anki or Quizlet">⬇ Anki</button>}
         {cards.length>0 && <button className="btn btn-ghost" onClick={()=>downloadFile("mindlearn-deck.json", JSON.stringify({ app:"mindlearn-deck", cards }, null, 1), "application/json")} title="Share this deck with a friend">⬇ Share</button>}
         {cards.length>0 && <button className="btn btn-ghost" onClick={()=>shareSet("flashcards", "Flashcards", cards).catch(e=>toast(e?.response?.data?.detail || "Couldn't create the link.", "error"))} title="Get a link a friend can open without signing in">🔗 Share link</button>}
@@ -548,7 +548,7 @@ function Quiz({ loader, autoStart = false } = {}){
             <h3>{verdict}</h3>
             <p>{correct} of {n} correct</p>
             <button className="btn btn-p btn-sm" onClick={gen}>Try a new quiz</button>
-            <button className="btn btn-sm" data-testid="share-card" onClick={async ()=>{ const r = await shareCard({ kind: "quiz", big: `${correct}/${n}`, sub: `${pct}% on a MindLearn quiz` }, "quiz.png"); if(r === "downloaded") toast("Image download ho gayi, WhatsApp pe bhej do 📤") }}>📤 Share card</button>
+            <button className="btn btn-sm" data-testid="share-card" onClick={async ()=>{ const r = await shareCard({ kind: "quiz", big: `${correct}/${n}`, sub: `${pct}% on a MindLearn quiz` }, "quiz.png"); if(r === "downloaded") toast("Image downloaded. Share it on WhatsApp.") }}>📤 Share card</button>
           </div>
         </div>
       )}

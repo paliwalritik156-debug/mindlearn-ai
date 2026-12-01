@@ -25,7 +25,7 @@ export default function AudioRevTab(){
     synth.speak(u)
   }
   const play = ()=>{
-    if(!synth) return toast("Is browser me audio support nahi hai. Chrome ya Edge try karo.")
+    if(!synth) return toast("This browser doesn't support audio playback. Try Chrome or Edge.")
     synth.cancel(); R.current = { chunks: chunkText(script), i: 0, rate, on: true }
     setState("playing"); speakFrom(0)
   }
@@ -35,16 +35,16 @@ export default function AudioRevTab(){
   const make = async ()=>{
     setBusy(true); stop()
     try{ const t = stripMd(await askText(audioPrompt(focus.trim(), getOutLang() !== "en"))); if(t.length < 60) throw new Error("short"); setScript(t) }
-    catch(e){ toast("Script nahi ban payi. PDF upload hai? Dobara try karo.") }
+    catch(e){ toast("Couldn't make the script. Is a PDF uploaded? Try again.") }
     setBusy(false)
   }
   const total = chunkText(script).length
   return (
     <div className="card tb" data-testid="audio-rev">
       <h3>🎧 Audio revision</h3>
-      <p>PDF ka 2 minute ka revision script bana ke bol ke sunata hai. Bus, walk ya gym me padhai. Bolne ki bhasha tumhari Answer Language (EN, Hinglish, हिन्दी) se judi hai.</p>
+      <p>Makes a 2-minute revision script from your PDF and reads it aloud. Good for the bus, a walk or the gym. The spoken language follows your Answer Language (EN, Hinglish, हिन्दी).</p>
       <label>Focus (optional)<input value={focus} onChange={e=>setFocus(e.target.value)} placeholder="e.g. Chapter 2, cell division" maxLength={80} /></label>
-      <div className="duel-actions"><button type="button" className="btn btn-p" onClick={make} disabled={busy}>{busy ? <Spin /> : script ? "Naya script" : "Make audio script"}</button></div>
+      <div className="duel-actions"><button type="button" className="btn btn-p" onClick={make} disabled={busy}>{busy ? <Spin /> : script ? "New script" : "Make audio script"}</button></div>
       {script && (
         <>
           <div className="duel-actions">
@@ -56,7 +56,7 @@ export default function AudioRevTab(){
           </div>
           {state !== "idle" && <div className="coach-bar"><i style={{ width: ((pos + 1) / Math.max(1, total) * 100) + "%" }} /></div>}
           <div className="cheat-sheet" style={{ columns: 1 }}>{chunkText(script).map((c, i)=><span key={i} style={{ background: state !== "idle" && i === pos ? "rgba(255,160,60,.28)" : "none", borderRadius: 4 }}>{c} </span>)}</div>
-          <p className="coach-note">Awaaz tumhare browser/phone ki hoti hai. Hindi voice nahi mili to English voice me bolega. Script AI ne PDF se banayi hai, galti ho sakti hai.</p>
+          <p className="coach-note">The voice comes from your browser or phone. If no Hindi voice is found, it will use an English voice. The AI wrote the script from your PDF, so it may contain mistakes.</p>
         </>
       )}
     </div>

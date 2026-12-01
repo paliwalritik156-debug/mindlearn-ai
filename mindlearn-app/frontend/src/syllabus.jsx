@@ -9,27 +9,27 @@ export default function SyllabusTab(){
   const [exam, setExam] = useState(coach?.exam || ""), [subject, setSubject] = useState(""), [busy, setBusy] = useState(false)
   const [open, setOpen] = useState({})
   const make = async fromPdf=>{
-    if(!fromPdf && exam.trim().length < 2) return toast("Exam ka naam likho (jaise NEET, JEE, Class 10 Science)")
+    if(!fromPdf && exam.trim().length < 2) return toast("Enter the exam name (like NEET, JEE, Class 10 Science)")
     setBusy(true)
     try{
       const d = parseSyllabus(parseJSONLoose(await askText(syllabusPrompt({ exam, subject, fromPdf, hi: getOutLang() !== "en" }))))
       if(!d) throw new Error("bad"); setS(d)
-    }catch(e){ toast(fromPdf ? "PDF se syllabus nahi bana. PDF upload hai?" : "Syllabus nahi bana. Dobara try karo.") }
+    }catch(e){ toast(fromPdf ? "Couldn't build a syllabus from the PDF. Is a PDF uploaded?" : "Couldn't build the syllabus. Please try again.") }
     setBusy(false)
   }
   const p = progress(s), dl = daysLeft(coach?.date)
   return (
     <div className="card tb" data-testid="syllabus">
       <h3>✅ Syllabus Tracker</h3>
-      <p>Syllabus banao, har topic pe tick lagao, aur dekho kitna baaki hai aur roz kitna karna hai.</p>
+      <p>Build a syllabus, tick off each topic, and see how much is left and how much to do each day.</p>
       <div className="duel-actions" style={{ flexWrap: "wrap", alignItems: "end" }}>
         <label style={{ flex: 1, minWidth: 140 }}>Exam / class<input value={exam} onChange={e=>setExam(e.target.value)} maxLength={40} placeholder="NEET, JEE, Class 10" /></label>
         <label style={{ flex: 1, minWidth: 140 }}>Subject (optional)<input value={subject} onChange={e=>setSubject(e.target.value)} maxLength={40} placeholder="Physics" /></label>
       </div>
       <div className="duel-actions">
-        <button type="button" className="btn btn-p" onClick={()=>make(false)} disabled={busy}>{busy ? <Spin /> : s ? "Naya syllabus" : "Syllabus banao"}</button>
-        <button type="button" className="btn" onClick={()=>make(true)} disabled={busy}>📄 Mere PDF se</button>
-        {s && <button type="button" className="btn btn-ghost" onClick={()=>{ if(window.confirm("Syllabus aur ticks hata du?")) setS(null) }}>Reset</button>}
+        <button type="button" className="btn btn-p" onClick={()=>make(false)} disabled={busy}>{busy ? <Spin /> : s ? "New syllabus" : "Build syllabus"}</button>
+        <button type="button" className="btn" onClick={()=>make(true)} disabled={busy}>📄 From my PDF</button>
+        {s && <button type="button" className="btn btn-ghost" onClick={()=>{ if(window.confirm("Remove the syllabus and all ticks?")) setS(null) }}>Reset</button>}
       </div>
       {s && (
         <>
@@ -44,7 +44,7 @@ export default function SyllabusTab(){
               </div>
             )
           })}
-          <p className="coach-note">Syllabus AI ne banaya hai. Apni official syllabus copy se ek baar match kar lo.</p>
+          <p className="coach-note">The AI built this syllabus. Match it against your official syllabus copy once.</p>
         </>
       )}
     </div>

@@ -111,7 +111,7 @@ export default function DebateLive(){
   /* ---------- the debate ---------- */
   async function start(){
     if(S.busy) return
-    if(topic.trim().length < 4) return toast("Debate ka topic likho, jaise 'Online classes are better than offline'")
+    if(topic.trim().length < 4) return toast("Enter a debate topic, like 'Online classes are better than offline'")
     S.busy = true; setNote(""); S.rows = []; S.log = []; S.round = 1; setRound(1); setLog([]); setFin(null)
     S.topic = topic.trim(); S.ai = sideFor(mine); S.level = level; S.rounds = rounds
     setStage("loading"); if(cam) startCam()
@@ -121,14 +121,14 @@ export default function DebateLive(){
       S.log = [{ role: "pari", text }]; setLog(S.log); setStage("live"); setPhase("speaking")
       await say(text)
       if(S.alive){ setPhase("listening"); startListen() }
-    }catch(e){ toast(e?.response?.data?.detail || "Pari ready nahi ho payi. Dobara try karo.", "error"); stopCam(); setStage("setup") }
+    }catch(e){ toast(e?.response?.data?.detail || "Pari couldn't get ready. Please try again.", "error"); stopCam(); setStage("setup") }
     finally{ S.busy = false }
   }
 
   async function submit(){
     if(S.busy || !S.alive) return
     const text = (S.text.trim() || typed.trim())
-    if(wordCount(text) < 2) return toast("Pehle apni baat bolo (ya type karo)")
+    if(wordCount(text) < 2) return toast("Say your point first, or type it")
     S.busy = true
     const secs = Math.max(1, Math.round((Date.now() - S.t0) / 1000))
     stopListen(); stopSay(); setPhase("thinking")
@@ -165,20 +165,20 @@ export default function DebateLive(){
   if(stage === "setup" || stage === "loading"){
     return (
       <div className="card dbt-setup" data-testid="dbt-setup">
-        <div className="dbt-hero"><Avatar who="pari" state="idle" size={96} /><div><h3>⚖️ Live Debate with Pari</h3><p>Pari se awaaz me bahas karo, camera ke saath. Wo tumhari baat sunti hai, jawab deti hai aur end me batati hai kaun jeeta.</p></div></div>
+        <div className="dbt-hero"><Avatar who="pari" state="idle" size={96} /><div><h3>⚖️ Live Debate with Pari</h3><p>Debate Pari out loud, with your camera on if you like. She listens to you, replies, and tells you who won at the end.</p></div></div>
         <label>Topic<input value={topic} onChange={e=>setTopic(e.target.value)} placeholder="e.g. Social media does more harm than good" maxLength={120} /></label>
-        <label>Tumhari side<div className="room-opts">{["For", "Against"].map(x=><button type="button" key={x} className={"chip" + (mine === x ? " on" : "")} onClick={()=>setMine(x)}>{x === "For" ? "👍 Favour" : "👎 Against"}</button>)}</div></label>
-        <label>Pari ka style<div className="room-opts">{LEVELS.map(l=><button type="button" key={l.key} className={"chip" + (level === l.key ? " on" : "")} onClick={()=>setLevel(l.key)} title={l.hint}>{l.label}</button>)}</div></label>
+        <label>Your side<div className="room-opts">{["For", "Against"].map(x=><button type="button" key={x} className={"chip" + (mine === x ? " on" : "")} onClick={()=>setMine(x)}>{x === "For" ? "👍 Favour" : "👎 Against"}</button>)}</div></label>
+        <label>Pari's style<div className="room-opts">{LEVELS.map(l=><button type="button" key={l.key} className={"chip" + (level === l.key ? " on" : "")} onClick={()=>setLevel(l.key)} title={l.hint}>{l.label}</button>)}</div></label>
         <label>Rounds<div className="room-opts">{ROUNDS.map(n=><button type="button" key={n} className={"chip" + (rounds === n ? " on" : "")} onClick={()=>setRounds(n)}>{n}</button>)}</div></label>
-        <label className="dbt-check"><input type="checkbox" checked={cam} onChange={e=>setCam(e.target.checked)} /> Camera on (sirf tumhe dikhega, record ya upload nahi hota)</label>
-        {cam && <label className="dbt-check"><input type="checkbox" checked={track} onChange={e=>setTrack(e.target.checked)} /> 👀 Attention tracking (nazar screen pe hai ya nahi, sirf tumhare browser me)</label>}
+        <label className="dbt-check"><input type="checkbox" checked={cam} onChange={e=>setCam(e.target.checked)} /> Camera on (only you can see it; it is never recorded or uploaded)</label>
+        {cam && <label className="dbt-check"><input type="checkbox" checked={track} onChange={e=>setTrack(e.target.checked)} /> 👀 Attention tracking (checks whether you are looking at the screen; stays in your browser)</label>}
         {ranked.length > 0 && (
-          <label>Pari ki awaaz<div className="dbt-voice"><select value={chosen()?.name || ""} onChange={e=>setVoiceName(e.target.value)}>{ranked.slice(0, 8).map(v=><option key={v.name} value={v.name}>{v.name.replace(/Microsoft |Google /, "")}</option>)}</select><button type="button" className="btn btn-sm" onClick={testVoice}>▶ Test</button></div></label>
+          <label>Pari's voice<div className="dbt-voice"><select value={chosen()?.name || ""} onChange={e=>setVoiceName(e.target.value)}>{ranked.slice(0, 8).map(v=><option key={v.name} value={v.name}>{v.name.replace(/Microsoft |Google /, "")}</option>)}</select><button type="button" className="btn btn-sm" onClick={testVoice}>▶ Test</button></div></label>
         )}
-        {!SR && <p className="coach-note">Is browser me mic recognition nahi hai. Chrome ya Edge use karo, ya type karke jawab do.</p>}
+        {!SR && <p className="coach-note">This browser has no speech recognition. Use Chrome or Edge, or type your replies.</p>}
         <button type="button" className="btn btn-p" onClick={start} disabled={stage === "loading"}>{stage === "loading" ? <Spin /> : "Start debate"}</button>
         {note && <p className="coach-note">{note}</p>}
-        <p className="coach-note">Awaaz aur uski quality tumhare browser/device ki voices pe depend karti hai. Edge aur Chrome me "Natural" voices sabse insaani lagti hain.</p>
+        <p className="coach-note">Voice quality depends on the voices installed on your browser or device. In Edge and Chrome, the "Natural" voices sound the most human.</p>
       </div>
     )
   }
@@ -188,8 +188,8 @@ export default function DebateLive(){
     const pace = wpm(words, secs)
     return (
       <div className="card dbt-report" data-testid="dbt-report">
-        <h3>{fin?.winner === "student" ? "🏆 Tum jeet gaye!" : fin?.winner === "pari" ? "😄 Pari jeet gayi" : "🤝 Barabari"}</h3>
-        <p className="coach-note">Topic: {S.topic} · tumhari side: {mine}</p>
+        <h3>{fin?.winner === "student" ? "🏆 You won" : fin?.winner === "pari" ? "😄 Pari won" : "🤝 A draw"}</h3>
+        <p className="coach-note">Topic: {S.topic} · your side: {mine}</p>
         <div className="ad-grid" style={{ marginTop: 0 }}>
           <div className="ad-stat"><div className="ad-n">{a.logic}</div><div className="ad-l">Logic /10</div></div>
           <div className="ad-stat"><div className="ad-n">{a.evidence}</div><div className="ad-l">Evidence /10</div></div>
@@ -197,12 +197,12 @@ export default function DebateLive(){
           <div className="ad-stat"><div className="ad-n">{fill}</div><div className="ad-l">Filler words</div></div>
         </div>
         <Attention sm={att} />
-        {fin?.best && <p>💪 <b>Sabse strong point:</b> {fin.best}</p>}
-        {fin?.weak && <p>🕳 <b>Kamzor point:</b> {fin.weak}</p>}
+        {fin?.best && <p>💪 <b>Strongest point:</b> {fin.best}</p>}
+        {fin?.weak && <p>🕳 <b>Weakest point:</b> {fin.weak}</p>}
         {fin?.tips?.length > 0 && <ul>{fin.tips.map((t, i)=><li key={i}>{t}</li>)}</ul>}
-        <details><summary>Poori baatcheet</summary>{S.log.map((m, i)=><p key={i}><b>{m.role === "you" ? "You" : "Pari"}:</b> {m.text}</p>)}</details>
-        <p className="coach-note">Scores AI ka andaza hain, final sach nahi. Camera video record/upload nahi hota.</p>
-        <div className="duel-actions"><button type="button" className="btn btn-p" onClick={()=>setStage("setup")}>Naya debate</button></div>
+        <details><summary>Full conversation</summary>{S.log.map((m, i)=><p key={i}><b>{m.role === "you" ? "You" : "Pari"}:</b> {m.text}</p>)}</details>
+        <p className="coach-note">Scores are an AI estimate, not a final verdict. Camera video is never recorded or uploaded.</p>
+        <div className="duel-actions"><button type="button" className="btn btn-p" onClick={()=>setStage("setup")}>New debate</button></div>
       </div>
     )
   }
@@ -213,19 +213,19 @@ export default function DebateLive(){
       <div className="dbt-top"><span>Round {round}/{rounds} · {topic}</span><button type="button" className="btn btn-sm" onClick={endNow}>End & result</button></div>
       <div className="dbt-stage">
         <Avatar who="pari" state={phase} size={170} />
-        <div className="dbt-status">{phase === "speaking" ? "Pari bol rahi hai…" : phase === "thinking" ? "Pari soch rahi hai…" : "Tumhari baari 🎤"}</div>
+        <div className="dbt-status">{phase === "speaking" ? "Pari is speaking…" : phase === "thinking" ? "Pari is thinking…" : "Your turn 🎤"}</div>
         {camOn && <div className="dbt-camwrap"><video ref={videoRef} autoPlay muted playsInline className="dbt-cam" />{track && gz.state !== "off" && <span className={"att-chip " + gz.state}>{chipText(gz.state)}</span>}</div>}
       </div>
       <div className="dbt-chat">{log.slice(-4).map((m, i)=>(
         <div key={i} className={"tb-b " + (m.role === "you" ? "you" : "student")}><b>{m.role === "you" ? "You" : "Pari"}</b><p>{m.text}</p>{m.ev?.note && <small>💡 {m.ev.note}</small>}</div>
       ))}</div>
-      {you && <div className="dbt-live-text" data-testid="dbt-live-text">{live || (SR ? "Bolna shuru karo…" : "Type karo:")}</div>}
-      {you && (!SR || note) && <textarea rows={2} value={typed} onChange={e=>setTyped(e.target.value)} placeholder="Apni argument yahan type karo…" />}
+      {you && <div className="dbt-live-text" data-testid="dbt-live-text">{live || (SR ? "Start speaking…" : "Type your reply:")}</div>}
+      {you && (!SR || note) && <textarea rows={2} value={typed} onChange={e=>setTyped(e.target.value)} placeholder="Type your argument here…" />}
       <div className="duel-actions">
-        {phase === "speaking" && <button type="button" className="btn" onClick={myTurn}>✋ Meri baari</button>}
+        {phase === "speaking" && <button type="button" className="btn" onClick={myTurn}>✋ My turn</button>}
         {you && <button type="button" className="btn btn-p" onClick={submit}>Done ✓ {elapsed ? `(${elapsed}s)` : ""}</button>}
       </div>
-      {track && camOn && (gz.state === "away" || gz.state === "multi" || gz.state === "noface") && phase === "listening" && <div className="att-nudge" data-testid="att-nudge">{chipText(gz.state)}. Screen ki taraf dekhkar bolo.</div>}
+      {track && camOn && (gz.state === "away" || gz.state === "multi" || gz.state === "noface") && phase === "listening" && <div className="att-nudge" data-testid="att-nudge">{chipText(gz.state)}. Look at the screen while you speak.</div>}
       {gz.error && <p className="coach-note">{gz.error}</p>}
       {note && <p className="coach-note">{note}</p>}
     </div>

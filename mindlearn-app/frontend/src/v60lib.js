@@ -16,9 +16,9 @@ export function heat(acc){
 }
 export const heatLabel = acc=>acc == null ? "no data" : acc < 40 ? "very weak" : acc < 60 ? "weak" : acc < 75 ? "ok" : "strong"
 export function classSummary(ov){
-  if(!ov || !ov.n) return "Abhi koi student join nahi hua."
+  if(!ov || !ov.n) return "No students have joined yet."
   const w = (ov.topics || []).filter(t=>t.acc != null && t.acc < 60 && t.attempts >= 3).slice(0, 3)
-  return w.length ? `Class in topics me weak hai: ${w.map(t=>`${t.topic} (${t.acc}%)`).join(", ")}. Inhe pehle padhao.` : "Abhi koi bada weak topic nahi dikh raha (ya data kam hai)."
+  return w.length ? `The class is weak in these topics: ${w.map(t=>`${t.topic} (${t.acc}%)`).join(", ")}. Teach these first.` : "No major weak topics right now (or there isn't enough data yet)."
 }
 /* daily streak from {date:{ok}} map: consecutive days with an answer (correct or not counts as showing up) */
 export function dailyStreak(map, now = Date.now()){

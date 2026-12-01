@@ -42,7 +42,7 @@ export function SettingsExtras(){
   async function toggle(on){
     if(!on){ const r = { ...rem, on:false }; setReminder(r); setRem(r); unsubscribePush(); return }
     const res = await enableReminder(rem.time)
-    if(res === "ok" || res === "push"){ setRem(getReminder()); toast(res === "push" ? "Reminder on. " + rem.time + " pe notification aayega, app band ho tab bhi." : "Reminder on. You'll get a nudge at " + rem.time + " while MindLearn is open.", "ok") }
+    if(res === "ok" || res === "push"){ setRem(getReminder()); toast(res === "push" ? "Reminder on. You'll get a notification at " + rem.time + ", even when the app is closed." : "Reminder on. You'll get a nudge at " + rem.time + " while MindLearn is open.", "ok") }
     else toast(res === "unsupported" ? "This browser doesn't support notifications." : "Notifications are blocked. Allow them in your browser's site settings.", "error")
   }
   function setTime(time){ const r = { ...rem, time, lastDay:"" }; setRem(r); setReminder(r); if(r.on) subscribePush(time) }

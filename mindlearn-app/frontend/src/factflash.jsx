@@ -12,7 +12,7 @@ export default function FactFlashTab(){
   const make = async ()=>{
     setBusy(true)
     try{ const c = parseFacts(parseJSONLoose(await askText(factPrompt(focus.trim(), getOutLang() !== "en")))); if(c.length < 3) throw new Error("x"); setCards(c); start(c) }
-    catch(e){ toast("Cards nahi bane. PDF upload hai? Dobara try karo.") }
+    catch(e){ toast("Couldn't create the cards. Make sure a PDF is uploaded, then try again.") }
     setBusy(false)
   }
   const answer = known=>{ setKnownN(n=>n + (known ? 1 : 0)); setQueue(q=>nextDeck(q, known)); setFlip(false) }
@@ -24,21 +24,21 @@ export default function FactFlashTab(){
   return (
     <div className="card tb" data-testid="factflash">
       <h3>📌 Formula & Fact Flash</h3>
-      <p>PDF se sirf formulas, definitions aur dates. Card palto, yaad ho gaya to ✓, nahi to ✗. ✗ wale dobara aayenge.</p>
+      <p>Just the formulas, definitions and dates from your PDF. Flip a card, then mark ✓ if you remembered it or ✗ if not. Cards marked ✗ come back again.</p>
       <label>Focus (optional)<input value={focus} onChange={e=>setFocus(e.target.value)} maxLength={80} placeholder="e.g. Chapter 5" /></label>
-      <div className="duel-actions"><button type="button" className="btn btn-p" onClick={make} disabled={busy}>{busy ? <Spin /> : cards.length ? "Naye cards" : "Cards banao"}</button>{cards.length > 0 && <button type="button" className="btn" onClick={()=>start(cards)}>🔀 Dobara shuru</button>}</div>
+      <div className="duel-actions"><button type="button" className="btn btn-p" onClick={make} disabled={busy}>{busy ? <Spin /> : cards.length ? "New cards" : "Make cards"}</button>{cards.length > 0 && <button type="button" className="btn" onClick={()=>start(cards)}>🔀 Restart</button>}</div>
       {cur && (
         <>
-          <p className="coach-note" data-testid="ff-count">Baaki: {queue.length} · Yaad: {knownN}</p>
+          <p className="coach-note" data-testid="ff-count">Left: {queue.length} · Remembered: {knownN}</p>
           <button type="button" className={"ff-card" + (flip ? " back" : "")} onClick={()=>setFlip(f=>!f)} data-testid="ff-card" aria-label="Flip card">
-            <small>{ICON[cur.kind]} {cur.kind}</small><b>{flip ? cur.back : cur.front}</b><i>{flip ? "Jawab" : "Tap karke dekho"}</i>
+            <small>{ICON[cur.kind]} {cur.kind}</small><b>{flip ? cur.back : cur.front}</b><i>{flip ? "Answer" : "Tap to flip"}</i>
           </button>
-          {flip && <div className="duel-actions"><button type="button" className="btn" onClick={()=>answer(false)} data-testid="ff-again">✗ Dobara</button><button type="button" className="btn btn-p" onClick={()=>answer(true)} data-testid="ff-known">✓ Yaad hai</button></div>}
-          <small>Keyboard: Space = palto, ← dobara, → yaad.</small>
+          {flip && <div className="duel-actions"><button type="button" className="btn" onClick={()=>answer(false)} data-testid="ff-again">✗ Again</button><button type="button" className="btn btn-p" onClick={()=>answer(true)} data-testid="ff-known">✓ Got it</button></div>}
+          <small>Keyboard: Space flips, ← again, → got it.</small>
         </>
       )}
-      {cards.length > 0 && !cur && <p className="coach-note" data-testid="ff-done">🎉 Sab {cards.length} cards yaad! "Dobara shuru" se phir try karo.</p>}
-      {cards.length > 0 && <p className="coach-note">Cards AI ne PDF se nikale hain. Formula book se ek baar check kar lo.</p>}
+      {cards.length > 0 && !cur && <p className="coach-note" data-testid="ff-done">You remembered all {cards.length} cards. Tap "Restart" to go through them again.</p>}
+      {cards.length > 0 && <p className="coach-note">The AI pulled these cards from your PDF. Check them once against your formula book.</p>}
     </div>
   )
 }

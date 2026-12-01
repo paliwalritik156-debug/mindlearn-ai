@@ -13,7 +13,7 @@ export default function DailyTab(){
   const loadBoard = ()=>api.get("/daily/board", { silent: true }).then(r=>setBoard(Array.isArray(r.data?.top) ? r.data : null)).catch(()=>{})
   useEffect(()=>{
     api.get("/daily", { silent: true }).then(r=>{ if(!Array.isArray(r.data?.options)) throw new Error("shape"); setD(r.data); t0.current = Date.now(); if(r.data.done) loadBoard() })
-      .catch(e=>setErr(e?.response?.data?.detail || "Aaj ka challenge abhi load nahi hua. Thodi der baad try karo."))
+      .catch(e=>setErr(e?.response?.data?.detail || "Today's challenge didn't load. Please try again in a bit."))
   }, [])
   useEffect(()=>{ if(!d || d.done) return; const id = setInterval(()=>setT(Math.round((Date.now() - t0.current) / 1000)), 1000); return ()=>clearInterval(id) }, [d])
   const submit = async ()=>{
@@ -23,14 +23,14 @@ export default function DailyTab(){
       const { data } = await api.post("/daily/answer", { choice: sel, display: name.trim() })
       setD(x=>({ ...x, done: true, result: { ...data, choice: sel } }))
       setHist(h=>({ ...h, [dayKey(Date.now())]: { ok: data.correct } })); loadBoard()
-    }catch(e){ toast(e?.response?.data?.detail || "Answer submit nahi hua") }
+    }catch(e){ toast(e?.response?.data?.detail || "Couldn't submit your answer") }
     setBusy(false)
   }
   const res = d?.result, streak = dailyStreak(hist)
   return (
     <div className="card tb" data-testid="daily">
       <h3>🔥 Daily Challenge</h3>
-      <p>Roz ek naya sawal, sabke liye same. Sahi jawab jitni jaldi do, utna upar. Streak: <b>{streak}</b> din</p>
+      <p>A new question every day, the same for everyone. The faster you answer correctly, the higher you rank. Streak: <b>{streak}</b> days</p>
       {!d && !err && <Spin />}
       {err && <p className="coach-note">{err}</p>}
       {d && (
@@ -46,19 +46,19 @@ export default function DailyTab(){
       )}
       {res && (
         <div className="dc-res" data-testid="dc-res">
-          <b>{res.correct ? `✅ Sahi! ${fmtSecs(res.secs)} me${res.rank ? ` · aaj ka rank #${res.rank}` : ""}` : "❌ Galat. Kal phir try karo."}</b>
+          <b>{res.correct ? `✅ Correct! ${fmtSecs(res.secs)}${res.rank ? ` · today's rank #${res.rank}` : ""}` : "❌ Wrong. Try again tomorrow."}</b>
           <p>{res.why}</p>
-          <button type="button" className="btn btn-sm" onClick={async ()=>{ const r = await shareCard({ kind: "daily", big: res.correct ? "✓" : "✗", sub: res.correct ? `Daily Challenge in ${fmtSecs(res.secs)}` : "Daily Challenge", who: `${streak}-day streak` }, "daily.png"); if(r === "downloaded") toast("Image download ho gayi 📤") }}>📤 Share</button>
+          <button type="button" className="btn btn-sm" onClick={async ()=>{ const r = await shareCard({ kind: "daily", big: res.correct ? "✓" : "✗", sub: res.correct ? `Daily Challenge in ${fmtSecs(res.secs)}` : "Daily Challenge", who: `${streak}-day streak` }, "daily.png"); if(r === "downloaded") toast("Image downloaded") }}>📤 Share</button>
         </div>
       )}
       {board && (
         <div className="dc-board" data-testid="dc-board">
-          <h4>Aaj ke sabse tez</h4>
-          {board.top.length ? board.top.map((m, i)=><div key={i} className={"circle-row" + (m.me ? " me" : "")}><span>{["🥇", "🥈", "🥉"][i] || i + 1}</span><b>{m.display}</b><span>{fmtSecs(m.secs)}</span></div>) : <p className="coach-note">Abhi kisi ne sahi jawab nahi diya.</p>}
-          <p className="coach-note">{board.answered} logon ne try kiya, {board.correct} sahi. Sirf tumhara display naam dikhta hai (Study circles me jo naam rakha wahi).</p>
+          <h4>Fastest today</h4>
+          {board.top.length ? board.top.map((m, i)=><div key={i} className={"circle-row" + (m.me ? " me" : "")}><span>{["🥇", "🥈", "🥉"][i] || i + 1}</span><b>{m.display}</b><span>{fmtSecs(m.secs)}</span></div>) : <p className="coach-note">Nobody has answered correctly yet.</p>}
+          <p className="coach-note">{board.answered} people tried it, {board.correct} got it right. Only your display name is shown (the same name you use in Study circles).</p>
         </div>
       )}
-      {d && <p className="coach-note">Sawal AI se bana hai, kabhi galti ho sakti hai. Samay server ke clock se naapa jaata hai.</p>}
+      {d && <p className="coach-note">The question is written by AI and can occasionally be wrong. Time is measured by the server clock.</p>}
     </div>
   )
 }

@@ -22,16 +22,16 @@ export default function ExamDayTab(){
   return (
     <div className="card tb" data-testid="examday">
       <h3>🎒 Exam Day Checklist</h3>
-      <p>{dl == null ? "Exam Coach me exam date daalo to sahi checklist apne aap khulegi." : dl < 0 ? "Exam ho chuka. Ab result ka intezaar, aur aage ki taiyari." : `Exam me ${dl} din.`}</p>
+      <p>{dl == null ? "Set your exam date in Exam Coach and the right checklist will open automatically." : dl < 0 ? "Your exam is over. Now wait for results and plan what comes next." : `${dl} days until your exam.`}</p>
       <div className="room-opts">{Object.entries(CHECKLISTS).map(([k, v])=><button type="button" key={k} className={"chip" + (phase === k ? " on" : "")} onClick={()=>setPhase(k)}>{v.title}</button>)}</div>
       <div className="ed-list">
         {L.items.map(it=>{ const key = phase + ":" + it; return <label key={key} className="syl-topic"><input type="checkbox" checked={!!ticks[key]} onChange={()=>setTicks(t=>({ ...t, [key]: !t[key] }))} data-testid="ed-check" /> <span style={ticks[key] ? { textDecoration: "line-through", opacity: .6 } : null}>{it}</span></label> })}
       </div>
       <div className="ed-breath" data-testid="ed-breath">
         <div className={"ed-circle" + (b ? " on s" + (b.i % 3) : "")}>{step ? <><b>{step[0]}</b><span>{b.left}</span></> : "😌"}</div>
-        <button type="button" className="btn" onClick={()=>setB(b ? null : { i: 0, left: BREATH[0][1] })}>{b ? "Roko" : "2 minute ki shaant saans (4-4-6)"}</button>
+        <button type="button" className="btn" onClick={()=>setB(b ? null : { i: 0, left: BREATH[0][1] })}>{b ? "Stop" : "2-minute calm breathing (4-4-6)"}</button>
       </div>
-      <p className="coach-note">Ghabrahat normal hai. Ye checklist ek guide hai, apne exam ke official instructions pehle follow karo.</p>
+      <p className="coach-note">Feeling nervous is normal. This checklist is a guide; always follow your exam's official instructions first.</p>
     </div>
   )
 }

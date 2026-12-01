@@ -83,14 +83,14 @@ export class GazeTracker {
 }
 
 export function attentionVerdict(sm){
-  if(!sm || !sm.calibrated || sm.trackedSecs < 8) return { level: "na", text: "Tracking ke liye data kam tha (camera ya roshni check karo)." }
+  if(!sm || !sm.calibrated || sm.trackedSecs < 8) return { level: "na", text: "Not enough data for tracking. Check your camera and lighting." }
   const flags = sm.lookAwayCount + sm.multiCount
-  if(sm.multiCount > 0) return { level: "warn", text: "Frame me ek se zyada chehre dikhe. Real exam jaisa mahaul rakhne ke liye akele practise karo." }
-  if(sm.focus >= 85 && flags <= 2) return { level: "good", text: "Bahut accha eye contact. Tum screen pe focused rahe." }
-  if(sm.focus >= 65) return { level: "mid", text: "Theek tha. Kuch baar nazar hati. Camera/screen ki taraf dekhne ki aadat banao." }
-  return { level: "warn", text: "Kaafi der nazar screen se hati rahi. Ho sakta hai notes ya doosri screen dekh rahe the, ya bas soch rahe the." }
+  if(sm.multiCount > 0) return { level: "warn", text: "More than one face showed up in the frame. Practise alone to keep it like a real exam." }
+  if(sm.focus >= 85 && flags <= 2) return { level: "good", text: "Good eye contact. You stayed focused on the screen." }
+  if(sm.focus >= 65) return { level: "mid", text: "Decent. Your gaze drifted a few times. Try to keep looking at the camera and screen." }
+  return { level: "warn", text: "Your gaze was off the screen for a long stretch. You may have been checking notes or another screen, or just thinking." }
 }
 
 export function chipText(state){
-  return { calibrating: "Calibrating… screen ki taraf dekho", ok: "👀 Focused", away: "⚠ Nazar hat gayi", noface: "🙈 Chehra nahi dikh raha", multi: "👥 Ek se zyada chehre", off: "" }[state] || ""
+  return { calibrating: "Calibrating… look at the screen", ok: "👀 Focused", away: "⚠ Looking away", noface: "🙈 Face not visible", multi: "👥 More than one face", off: "" }[state] || ""
 }

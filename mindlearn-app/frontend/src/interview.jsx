@@ -112,13 +112,13 @@ export default function InterviewTab(){
       for(let p = 1; p <= Math.min(4, doc.numPages) && out.length < RESUME_MAX; p++){ const tc = await (await doc.getPage(p)).getTextContent(); out += tc.items.map(i=>i.str).join(" ") + "\n" }
       if(out.trim().length < 40) throw new Error("empty")
       setResume(cleanResume(out))
-    }catch(e){ setNote("Is file se text nahi nikla (scanned PDF ho sakta hai). Text paste kar do.") }
+    }catch(e){ setNote("Couldn't read text from this file (it may be a scanned PDF). Paste the text instead.") }
   }
 
   /* ---------- interview flow ---------- */
   async function start(){
     if(S.busy) return
-    if(type === "resume" && cleanResume(resume).length < 80){ setNote("Resume ka text daalo (kam se kam 3-4 line) ya file upload karo."); return }
+    if(type === "resume" && cleanResume(resume).length < 80){ setNote("Add your resume text (at least 3 or 4 lines) or upload a file."); return }
     S.busy = true
     S.type = type; setNote(""); setRows([]); S.rows = []; setSum(null); setStage("loading")
     if(cam) startCam()
@@ -201,9 +201,9 @@ export default function InterviewTab(){
         <p className="pyq-note small">{t.hint}</p>
         {type === "resume" && (
           <div className="iv-resume">
-            <textarea className="input" rows={6} maxLength={12000} value={resume} onChange={e=>setResume(e.target.value)} placeholder="Apna resume yahan paste karo (education, projects, skills, internship)…" data-testid="iv-resume-text" />
+            <textarea className="input" rows={6} maxLength={12000} value={resume} onChange={e=>setResume(e.target.value)} placeholder="Paste your resume here (education, projects, skills, internships)…" data-testid="iv-resume-text" />
             <label className="btn btn-sm" style={{ cursor: "pointer", marginTop: 6, display: "inline-block" }}>📎 PDF / TXT upload<input type="file" accept=".pdf,.txt,text/plain,application/pdf" hidden onChange={e=>loadResume(e.target.files?.[0])} /></label>
-            <span className="pyq-note small" style={{ marginLeft: 8 }}>Resume sirf is interview ke AI request me jaata hai, save nahi hota.</span>
+            <span className="pyq-note small" style={{ marginLeft: 8 }}>Your resume is only sent with this interview's AI requests. It isn't saved.</span>
           </div>
         )}
         <label className="iv-lab">Role / subject (optional)<input className="input" value={focus} maxLength={80} onChange={e=>setFocus(e.target.value)} placeholder={type === "tech" ? "e.g. Python developer, DBMS, Thermodynamics" : "e.g. Software intern at a startup"} /></label>
@@ -288,7 +288,7 @@ export default function InterviewTab(){
         </div>
       )}
       {phase === "thinking" && <div className="iv-answer"><Spin /> Reading your answer…</div>}
-      {track && camOn && (gz.state === "away" || gz.state === "multi" || gz.state === "noface") && phase === "listening" && <div className="att-nudge" data-testid="att-nudge">{chipText(gz.state)}. Screen/camera ki taraf dekhkar jawab do.</div>}
+      {track && camOn && (gz.state === "away" || gz.state === "multi" || gz.state === "noface") && phase === "listening" && <div className="att-nudge" data-testid="att-nudge">{chipText(gz.state)}. Look at the screen and camera while you answer.</div>}
       {gz.error && <p className="pyq-note small">{gz.error}</p>}
       {note && <div className="form-err">{note}</div>}
     </div>

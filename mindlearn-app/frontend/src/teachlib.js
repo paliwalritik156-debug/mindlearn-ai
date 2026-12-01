@@ -13,4 +13,4 @@ export function parseTeach(v){
     gaps: (Array.isArray(v.gaps) ? v.gaps : []).map(String).slice(0, 3), errors: (Array.isArray(v.errors) ? v.errors : []).map(String).slice(0, 3) }
 }
 export const overall = t=>Math.round(t.clarity * .3 + t.accuracy * .45 + t.depth * .25)
-export const grade = n=>n >= 85 ? "You could teach this ✨" : n >= 65 ? "Getting there 👍" : n >= 40 ? "Shaky, fill the gaps" : "Revise first 📖"
+export const grade = n=>n >= 85 ? "You could teach this" : n >= 65 ? "Getting there" : n >= 40 ? "Shaky, fill the gaps" : "Revise first"

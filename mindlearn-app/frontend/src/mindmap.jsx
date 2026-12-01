@@ -16,25 +16,25 @@ export default function MindMapTab(){
     try{
       const m = parseMindMap(parseJSONLoose(await askText(mindMapPrompt(focus.trim(), getOutLang() !== "en"))))
       if(!m) throw new Error("bad"); setMap(m)
-    }catch(e){ toast("Mind map nahi ban paya. PDF upload hai? Dobara try karo.") }
+    }catch(e){ toast("Couldn't create the mind map. Make sure a PDF is uploaded, then try again.") }
     setBusy(false)
   }
   const toSrs = ()=>{
     try{
       const r = addToSrs(nodeCards(map), JSON.parse(localStorage.getItem("ml_srs") || "[]"))
       localStorage.setItem("ml_srs", JSON.stringify(r.list)); window.dispatchEvent(new CustomEvent("ml-ls", { detail: "ml_srs" }))
-      toast(r.added ? `${r.added} cards Spaced Repetition me gaye 🔁` : "Ye cards pehle se hain")
-    }catch(e){ toast("Cards add nahi hue.") }
+      toast(r.added ? `${r.added} cards added to Spaced Repetition` : "These cards are already added")
+    }catch(e){ toast("Couldn't add the cards.") }
   }
   const byId = lay ? Object.fromEntries(lay.nodes.map(n=>[n.id, n])) : {}
   return (
     <div className="card tb" data-testid="mindmap">
       <h3>🧠 Mind Map</h3>
-      <p>Apne PDF ka poora chapter ek map me. Kisi bubble pe click karo to uska matlab dikhega.</p>
+      <p>Your PDF's whole chapter in one map. Click any bubble to see what it means.</p>
       <label>Focus (optional)<input value={focus} onChange={e=>setFocus(e.target.value)} maxLength={80} placeholder="e.g. Chapter 4, photosynthesis" /></label>
       <div className="duel-actions">
-        <button type="button" className="btn btn-p" onClick={make} disabled={busy}>{busy ? <Spin /> : map ? "Naya map" : "Make mind map"}</button>
-        {map && <button type="button" className="btn" onClick={toSrs}>🔁 Notes ko flashcards banao</button>}
+        <button type="button" className="btn btn-p" onClick={make} disabled={busy}>{busy ? <Spin /> : map ? "New map" : "Make mind map"}</button>
+        {map && <button type="button" className="btn" onClick={toSrs}>🔁 Turn notes into flashcards</button>}
       </div>
       {lay && (
         <div className="mm-wrap">
@@ -54,8 +54,8 @@ export default function MindMapTab(){
           </svg>
         </div>
       )}
-      {sel && byId[sel] && <div className="mm-detail" data-testid="mm-detail"><b>{byId[sel].label}</b><p>{byId[sel].note || (byId[sel].lvl === 0 ? "Poore chapter ka central idea." : "Is branch ke andar ke points dekhne ke liye bubbles pe click karo.")}</p></div>}
-      {map && <p className="coach-note">Map AI ne tumhare PDF se banaya hai. Book se check karna.</p>}
+      {sel && byId[sel] && <div className="mm-detail" data-testid="mm-detail"><b>{byId[sel].label}</b><p>{byId[sel].note || (byId[sel].lvl === 0 ? "The central idea of the whole chapter." : "Click the bubbles in this branch to see its points.")}</p></div>}
+      {map && <p className="coach-note">The AI made this map from your PDF. Check it against your book.</p>}
     </div>
   )
 }

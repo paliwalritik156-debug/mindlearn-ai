@@ -37,7 +37,7 @@ export function useGaze(videoRef, enabled){
           try{ await mesh.send({ image: v }) }catch(e){}
           busy = false
         }, 160)
-      }catch(e){ if(!dead){ setError("Attention tracking load nahi hui (internet/browser). Baaki sab normal chalega."); setState("off") } }
+      }catch(e){ if(!dead){ setError("Attention tracking couldn't load (check your connection or browser). Everything else works as normal."); setState("off") } }
     })()
     return ()=>{ dead = true; clearInterval(timer); try{ mesh?.close() }catch(e){} }
   }, [enabled])
