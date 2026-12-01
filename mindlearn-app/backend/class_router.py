@@ -91,6 +91,13 @@ def build_class_router(get_current_user):
     @r.post("/class/create")
     def create(b: CreateIn, user=Depends(get_current_user)):
         uid = _uid(user); check_rate(f"class-create:{uid}", 10, 3600, "classes created")
+        try:
+            from verify_router import is_verified
+            if not is_verified(user.get("id")): raise HTTPException(403, "Please verify your email first (check your inbox, or tap Resend on the dashboard).")
+        except HTTPException:
+            raise
+        except Exception:
+            pass
         name = _name(b.name, "My class"); c = db.connect("main")
         try:
             if c.execute('select count(*) from class_members where "user"=? and role=\'teacher\'', (uid,)).fetchone()[0] >= MAX_CLASSES_OWNED:

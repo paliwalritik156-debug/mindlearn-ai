@@ -311,7 +311,7 @@ def purge_user_data(uid, email=None):
     shutil.rmtree(_persist_dir(uid), ignore_errors=True)
     c = _db()
     try:
-        for t in ("docs", "active", "usage", "chunks", "feedback", "errors", "uploads", "shares", "circle_members", "push_subs", "class_members", "daily_ans", "parent_links"):
+        for t in ("docs", "active", "usage", "chunks", "feedback", "errors", "uploads", "shares", "circle_members", "push_subs", "class_members", "daily_ans", "parent_links", "email_verify"):
             c.execute(f'delete from {t} where "user"=?', (str(uid),))
         # classes this user taught go away with their members; empty circles are removed
         try:
@@ -344,7 +344,17 @@ app.include_router(build_daily_router(get_current_user, llm_json))
 # login, register, forgot/reset password, change password, delete account
 if not os.getenv("MINDLEARN_SKIP_AUTH_ROUTER"):
     from auth_router import build_auth_router
-    app.include_router(build_auth_router(purge_user_data))
+    from verify_router import build_verify_router, start as _vstart, mail_for as _vmail
+    from mailer import send_mail as _send, mail_configured as _mc
+    def _on_register(user):
+        try:
+            tok = _vstart(user)
+            if tok and _mc():
+                s_, b_ = _vmail(user, tok); _send(user["email"], s_, b_)
+        except Exception as e:
+            log.error("verification email failed: %s", e)
+    app.include_router(build_auth_router(purge_user_data, _on_register))
+    app.include_router(build_verify_router(get_current_user))
 
 @app.get("/status")
 def status(user: dict = Depends(get_current_user)):

@@ -1,3 +1,4 @@
+import time
 """
 Offline smoke test for the MindLearn API. Uses fake AI + fake vector DB, so it needs no Groq key and no internet.
 Run from the backend folder:   python3 tests/smoke_test.py
@@ -345,6 +346,26 @@ ok("same token on refresh", c5.post("/parent/link", json={"snapshot": {**snap, "
 ok("bad token 404", c5.get("/parent/not_a_real_token_x").status_code == 404 and c5.get("/parent/a").status_code == 404)
 c5.delete("/parent/link"); ok("revoked link dies", c5.get(f"/parent/{t1}").status_code == 404)
 CUR["u"] = {"id": 7, "name": "R"}; tc = c3.post("/class/create", json={"name": "Purge me"}).json()["code"]; CUR["u"] = {"id": 8, "name": "S"}; c3.post("/class/join", json={"code": tc})
+# --- v63: email verification ---
+import verify_router as vr
+sent_mail = []
+vr.mail_configured = lambda: True; vr.send_mail = lambda to, sub, body: sent_mail.append((to, body)) or True
+app4 = FastAPI(); app4.include_router(vr.build_verify_router(getu)); app4.include_router(cr.build_class_router(getu)); c6 = TestClient(app4)
+CUR["u"] = {"id": 51, "name": "Old", "email": "old@x.com"}
+ok("legacy account counts as verified", c6.get("/verify/status").json()["verified"] is True)
+CUR["u"] = {"id": 52, "name": "New", "email": "new@x.com"}
+tok = vr.start(CUR["u"]); ok("new account unverified", c6.get("/verify/status").json()["verified"] is False and tok)
+ok("unverified cannot create a class", c6.post("/class/create", json={"name": "X"}).status_code == 403)
+ok("resend sends mail with link", c6.post("/verify/send").json().get("sent") and "/#/verify/" in sent_mail[-1][1], sent_mail)
+tok2 = sent_mail[-1][1].split("/#/verify/")[1].split()[0]
+ok("old token dies after resend", c6.post("/verify/confirm", json={"token": tok + "x" * 0}).status_code == 400)
+ok("bad token 400", c6.post("/verify/confirm", json={"token": "short"}).status_code == 400)
+ok("confirm works", c6.post("/verify/confirm", json={"token": tok2}).json()["ok"] and c6.get("/verify/status").json()["verified"])
+ok("token cannot be reused", c6.post("/verify/confirm", json={"token": tok2}).status_code == 400)
+ok("verified user can create a class", c6.post("/class/create", json={"name": "X"}).status_code == 200)
+CUR["u"] = {"id": 53, "name": "Late", "email": "l@x.com"}; t3 = vr.start(CUR["u"])
+cc = main.db.connect("main"); cc.execute('update email_verify set sent=? where "user"=?', (time.time() - 3 * 86400, "53")); cc.commit(); cc.close()
+ok("expired token rejected", c6.post("/verify/confirm", json={"token": t3}).status_code == 400)
 # account purge removes everything
 main.purge_user_data(7, "r@x.com")
 c2 = db_check = main.db.connect("main")

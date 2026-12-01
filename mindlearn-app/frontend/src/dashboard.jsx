@@ -776,6 +776,7 @@ const SetupWizard = lazy(()=>import("./setup.jsx"))
 const AudioRevTab = lazy(()=>import("./audiorev.jsx"))
 const RoomTab = lazy(()=>import("./room.jsx"))
 const PhotoDoubtTab = lazy(()=>import("./photodoubt.jsx"))
+import { VerifyBanner } from "./verify.jsx"
 const MindMapTab = lazy(()=>import("./mindmap.jsx"))
 const PredictorTab = lazy(()=>import("./predictor.jsx"))
 const HandCheckTab = lazy(()=>import("./handcheck.jsx"))
@@ -1413,6 +1414,7 @@ function HomeOverview({ user, activity, goTo, pins, togglePin, doc, setDoc, open
 
   return (
     <div className="home-overview">
+      <VerifyBanner />
       <div className="home-hero-card">
         <div className="home-hero-glow"></div>
         <div className="home-hero-text">

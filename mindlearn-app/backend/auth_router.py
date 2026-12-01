@@ -48,7 +48,7 @@ class DeleteBody(BaseModel):
     password: str
 
 
-def build_auth_router(purge_user_data: Optional[Callable] = None) -> APIRouter:
+def build_auth_router(purge_user_data: Optional[Callable] = None, on_register: Optional[Callable] = None) -> APIRouter:
     r = APIRouter(prefix="/auth")
 
     def pack(user):
@@ -56,9 +56,12 @@ def build_auth_router(purge_user_data: Optional[Callable] = None) -> APIRouter:
                 "user": {"id": user["id"], "name": user["name"], "email": user["email"]}}
 
     @r.post("/register")
-    def register(body: RegisterBody, req: Request):
+    def register(body: RegisterBody, req: Request, bg: BackgroundTasks):
         auth.check_rate("reg:" + client_ip(req), 10, 3600, "sign-up attempts")
-        return pack(auth.create_user(body.name, body.email, body.password))
+        user = auth.create_user(body.name, body.email, body.password)
+        if on_register:
+            bg.add_task(on_register, user)   # sends the verification email; never blocks sign-up
+        return pack(user)
 
     @r.post("/login")
     def login(body: LoginBody, req: Request):
