@@ -60,6 +60,10 @@ export default function AuthPage({ onClose, onAuthed, onGuest }){
   const [forgot, setForgot] = useState(false)
   const [resetMsg, setResetMsg] = useState("")
   const [resetBusy, setResetBusy] = useState(false)
+  const [pend, setPend] = useState("")      // email waiting for its code
+  const [code, setCode] = useState("")
+  const [cool, setCool] = useState(0)
+  const [info, setInfo] = useState("")
   const reg = mode === "register"
   const st = useMemo(()=>strength(password), [password])
   const mark = k=>setTouched(t=>({ ...t, [k]: true }))
@@ -69,7 +73,36 @@ export default function AuthPage({ onClose, onAuthed, onGuest }){
     window.addEventListener("keydown", f); document.body.style.overflow = "hidden"
     return ()=>{ window.removeEventListener("keydown", f); document.body.style.overflow = "" }
   },[legal])
-  useEffect(()=>{ setErr(""); setTouched({}); setForgot(false); setResetMsg("") },[mode])
+  useEffect(()=>{ setErr(""); setTouched({}); setForgot(false); setResetMsg(""); setPend(""); setCode(""); setInfo("") },[mode])
+  useEffect(()=>{ if(cool <= 0) return; const t = setTimeout(()=>setCool(c=>c - 1), 1000); return ()=>clearTimeout(t) },[cool])
+
+  function finish(data){
+    setAuthToken(data.access_token)
+    try{ remember ? localStorage.setItem("ml_remember_email", email.trim()) : localStorage.removeItem("ml_remember_email") }catch(e){}
+    if(reg){ try{ localStorage.removeItem("ml_onboarded") }catch(e){} }
+    setDone(true); sounds.success && sounds.success()
+    setTimeout(()=>onAuthed(data), 900)
+  }
+  function fail(ex, fallback){
+    const d = ex?.response?.data?.detail
+    setErr(!ex?.response ? "Can't reach the server. Check your internet or try again in a moment." : typeof d === "string" && d ? d : fallback)
+    setShake(n=>n + 1); sounds.error && sounds.error()
+  }
+  async function verifyCode(e){
+    e.preventDefault()
+    if(code.replace(/\D/g, "").length !== 6){ setErr("Enter the 6-digit code from the email."); setShake(n=>n + 1); return }
+    setErr(""); setBusy(true)
+    try{ const { data } = await api.post("/auth/register-verify", { email: pend, code }); finish(data) }
+    catch(ex){ fail(ex, "Couldn't verify the code. Please try again.") }
+    finally{ setBusy(false) }
+  }
+  async function resend(){
+    if(cool > 0 || busy) return
+    setErr(""); setInfo(""); setBusy(true)
+    try{ await api.post("/auth/register-resend", { email: pend }); setInfo("A new code is on its way."); setCode(""); setCool(30) }
+    catch(ex){ fail(ex, "Couldn't resend the code. Please try again.") }
+    finally{ setBusy(false) }
+  }
 
   const errs = {
     name: reg && !name.trim() ? "Tell us your name" : "",
@@ -96,11 +129,8 @@ export default function AuthPage({ onClose, onAuthed, onGuest }){
     try{
       const body = reg ? { name: name.trim(), email: email.trim(), password } : { email: email.trim(), password }
       const { data } = await api.post(reg ? "/auth/register" : "/auth/login", body)
-      setAuthToken(data.access_token)
-      try{ remember ? localStorage.setItem("ml_remember_email", email.trim()) : localStorage.removeItem("ml_remember_email") }catch(e){}
-      if(reg){ try{ localStorage.removeItem("ml_onboarded") }catch(e){} }
-      setDone(true); sounds.success && sounds.success()
-      setTimeout(()=>onAuthed(data), 900)
+      if(reg && data?.pending){ setPend(data.email || email.trim()); setCode(""); setCool(30); return }
+      finish(data)
     }catch(ex){
       const s = ex?.response?.status, d = ex?.response?.data?.detail
       let m = typeof d === "string" ? d : ""
@@ -143,7 +173,20 @@ export default function AuthPage({ onClose, onAuthed, onGuest }){
               <button role="tab" aria-selected={reg} className={reg ? "active" : ""} onClick={()=>setMode("register")}>Create Account</button>
             </div>
             {done ? (
-              <div className="auth-done"><div className="auth-check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M14 27 l8 8 l16 -18" /></svg></div><b>{reg ? "Account created" : "Signed in"}</b><span>Taking you in…</span></div>
+              <div className="auth-done"><div className="auth-check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M14 27 l8 8 l16 -18" /></svg></div><b>{reg ? "Email verified" : "Signed in"}</b><span>Taking you in…</span></div>
+            ) : pend ? (
+              <form onSubmit={verifyCode} className="authpage-form" noValidate>
+                <h2 className="auth-vt">Check your email</h2>
+                <p className="auth-fine">We sent a 6-digit code to <b>{pend}</b>. Enter it below to finish creating your account. Check your spam folder if you can't see it.</p>
+                <Field id="a-code" label="6-digit code" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} autoComplete="one-time-code" inputMode="numeric" autoFocus maxLength={6} />
+                {info && <div className="auth-note" role="status">{info}</div>}
+                {err && <div className="auth-err" role="alert">⚠️ {err}</div>}
+                <button className="btn btn-p auth-submit" disabled={busy} type="submit">{busy ? <><span className="auth-spin" aria-hidden="true" /> Please wait…</> : "Verify and create account →"}</button>
+                <div className="auth-row">
+                  <button type="button" className="auth-link" disabled={cool > 0 || busy} onClick={resend}>{cool > 0 ? `Resend code in ${cool}s` : "Resend code"}</button>
+                  <button type="button" className="auth-link" onClick={()=>{ setPend(""); setCode(""); setErr(""); setInfo("") }}>Change email</button>
+                </div>
+              </form>
             ) : (
               <form onSubmit={submit} className="authpage-form" noValidate>
                 {reg && <Field id="a-name" label="Full name" value={name} onChange={e=>setName(e.target.value)} onBlur={()=>mark("name")} error={showErr("name")} ok={touched.name && !errs.name} autoComplete="name" autoFocus />}
@@ -172,7 +215,7 @@ export default function AuthPage({ onClose, onAuthed, onGuest }){
                   </div>
                 )}
                 {err && <div className="auth-err" role="alert">⚠️ {err}{/already/i.test(err) && <button type="button" className="auth-link" onClick={()=>setMode("login")}>Sign in</button>}</div>}
-                <button className="btn btn-p auth-submit" disabled={busy} type="submit">{busy ? <><span className="auth-spin" aria-hidden="true" /> Please wait…</> : (reg ? "Create my account →" : "Sign in →")}</button>
+                <button className="btn btn-p auth-submit" disabled={busy} type="submit">{busy ? <><span className="auth-spin" aria-hidden="true" /> Please wait…</> : (reg ? "Continue →" : "Sign in →")}</button>
                 <div className="auth-or"><span>or</span></div>
                 <button type="button" className="btn btn-ghost auth-guest" onClick={onGuest}>👀 Try the live demo first (no account)</button>
                 <p className="auth-fine">{reg ? <>By creating an account you agree to our <button type="button" className="auth-link" onClick={()=>setLegal("terms")}>Terms</button> and <button type="button" className="auth-link" onClick={()=>setLegal("privacy")}>Privacy Policy</button>.</> : <>New here? <button type="button" className="auth-link" onClick={()=>setMode("register")}>Create a free account</button></>}</p>

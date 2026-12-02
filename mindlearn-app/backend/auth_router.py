@@ -25,6 +25,11 @@ class RegisterBody(BaseModel):
     password: str
 
 
+class CodeBody(BaseModel):
+    email: str
+    code: str
+
+
 class LoginBody(BaseModel):
     email: str
     password: str
@@ -55,13 +60,50 @@ def build_auth_router(purge_user_data: Optional[Callable] = None, on_register: O
         return {"access_token": auth.create_access_token(user["id"]), "token_type": "bearer",
                 "user": {"id": user["id"], "name": user["name"], "email": user["email"]}}
 
+    def code_mail(name, code):
+        return ("Your MindLearn AI verification code",
+                f"Hi {name},\n\nYour verification code is {code}\n\nIt works for 15 minutes. Enter it on the sign-up page to finish creating your account.\n\nIf you didn't try to sign up, you can ignore this email.\n\n- MindLearn AI")
+
     @r.post("/register")
-    def register(body: RegisterBody, req: Request, bg: BackgroundTasks):
+    def register(body: RegisterBody, req: Request):
         auth.check_rate("reg:" + client_ip(req), 10, 3600, "sign-up attempts")
-        user = auth.create_user(body.name, body.email, body.password)
-        if on_register:
-            bg.add_task(on_register, user)   # sends the verification email; never blocks sign-up
-        return pack(user)
+        if not mail_configured():
+            # no mail service (local/dev): fall back to direct sign-up
+            return pack(auth.create_user(body.name, body.email, body.password))
+        email, name, code = auth.start_signup(body.name, body.email, body.password)
+        s, t = code_mail(name, code)
+        ok = False
+        try:
+            ok = send_mail(email, s, t)
+        except Exception as e:
+            log.error("signup code email failed: %s", e)
+        if not ok:
+            auth.cancel_signup(email)
+            raise HTTPException(status_code=503, detail="We couldn't send the verification email. Please try again in a minute.")
+        return {"pending": True, "email": email}
+
+    @r.post("/register-verify")
+    def register_verify(body: CodeBody, req: Request):
+        auth.check_rate("regv:" + client_ip(req), 30, 3600, "verification attempts")
+        return pack(auth.finish_signup(body.email, body.code))
+
+    @r.post("/register-resend")
+    def register_resend(body: ForgotBody, req: Request):
+        email = (body.email or "").lower().strip()
+        auth.check_rate("regr-ip:" + client_ip(req), 10, 3600, "resend requests")
+        auth.check_rate("regr-em:" + email, 5, 3600, "resend requests")
+        got = auth.resend_signup(email)
+        if not got:
+            raise HTTPException(status_code=400, detail="This sign-up has expired. Please start again.")
+        email, name, code = got
+        s, t = code_mail(name, code)
+        try:
+            ok = send_mail(email, s, t)
+        except Exception:
+            ok = False
+        if not ok:
+            raise HTTPException(status_code=503, detail="We couldn't send the email. Please try again in a minute.")
+        return {"pending": True, "email": email}
 
     @r.post("/login")
     def login(body: LoginBody, req: Request):

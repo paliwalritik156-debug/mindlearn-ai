@@ -8,6 +8,7 @@ Authentication for MindLearn AI (v28, hardened).
 - NEW: in-memory rate limiting, password-reset tokens (single use, 30 min), change password, delete account.
 """
 import hashlib
+import hmac
 import logging
 import os
 import re
@@ -133,6 +134,16 @@ def init_db():
                 user_id INTEGER NOT NULL,
                 expires REAL NOT NULL,
                 used INTEGER NOT NULL DEFAULT 0
+            )"""))
+        c.execute(db.ddl("""
+            CREATE TABLE IF NOT EXISTS pending_signups (
+                email TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                code_hash TEXT NOT NULL,
+                expires REAL NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                created REAL NOT NULL
             )"""))
         c.commit()
 
@@ -260,3 +271,74 @@ def delete_user(user_id: int, password: str):
         c.execute("DELETE FROM password_resets WHERE user_id = ?", (user_id,))
         c.execute("DELETE FROM users WHERE id = ?", (user_id,))
         c.commit()
+
+
+# ---------------- verify the email BEFORE the account exists ----------------
+SIGNUP_CODE_TTL = 15 * 60
+SIGNUP_MAX_ATTEMPTS = 5
+
+
+def _code_hash(email: str, code: str) -> str:
+    return hashlib.sha256(f"{email}:{code}".encode()).hexdigest()
+
+
+def start_signup(name: str, email: str, password: str):
+    """Validate the details and park them (password already hashed) until the emailed code is entered.
+    Returns (email, name, code). No user row is created here."""
+    email = (email or "").lower().strip(); name = (name or "").strip()
+    if not name: raise HTTPException(status_code=400, detail="Name is required")
+    if len(name) > 80: raise HTTPException(status_code=400, detail="Name is too long")
+    if len(email) > 254 or not EMAIL_RE.match(email): raise HTTPException(status_code=400, detail="Enter a valid email address")
+    validate_new_password(password)
+    if get_user_by_email(email): raise HTTPException(status_code=400, detail="An account with this email already exists")
+    code = f"{secrets.randbelow(10**6):06d}"
+    with closing(_conn()) as c:
+        c.execute("DELETE FROM pending_signups WHERE email = ?", (email,))
+        c.execute("INSERT INTO pending_signups (email, name, password_hash, code_hash, expires, attempts, created) VALUES (?, ?, ?, ?, ?, 0, ?)",
+                  (email, name, hash_password(password), _code_hash(email, code), time.time() + SIGNUP_CODE_TTL, time.time()))
+        c.commit()
+    return email, name, code
+
+
+def resend_signup(email: str):
+    """New code for an existing pending signup. Returns (email, name, code) or None."""
+    email = (email or "").lower().strip()
+    code = f"{secrets.randbelow(10**6):06d}"
+    with closing(_conn()) as c:
+        row = c.execute("SELECT name FROM pending_signups WHERE email = ?", (email,)).fetchone()
+        if not row: return None
+        c.execute("UPDATE pending_signups SET code_hash = ?, expires = ?, attempts = 0 WHERE email = ?", (_code_hash(email, code), time.time() + SIGNUP_CODE_TTL, email))
+        c.commit()
+    return email, row[0], code
+
+
+def cancel_signup(email: str):
+    with closing(_conn()) as c:
+        c.execute("DELETE FROM pending_signups WHERE email = ?", ((email or "").lower().strip(),)); c.commit()
+
+
+def finish_signup(email: str, code: str):
+    """Check the code. On success create the real account (once) and return the user dict."""
+    email = (email or "").lower().strip(); code = re.sub(r"\D", "", code or "")
+    bad = HTTPException(status_code=400, detail="That code isn't right. Check the email and try again.")
+    with closing(_conn()) as c:
+        row = c.execute("SELECT name, password_hash, code_hash, expires, attempts FROM pending_signups WHERE email = ?", (email,)).fetchone()
+        if not row: raise HTTPException(status_code=400, detail="This sign-up has expired. Please start again.")
+        name, pw_hash, ch, expires, attempts = row
+        if time.time() > expires:
+            c.execute("DELETE FROM pending_signups WHERE email = ?", (email,)); c.commit()
+            raise HTTPException(status_code=400, detail="That code has expired. Please start again.")
+        if not hmac.compare_digest(ch, _code_hash(email, code)):
+            attempts += 1
+            if attempts >= SIGNUP_MAX_ATTEMPTS:
+                c.execute("DELETE FROM pending_signups WHERE email = ?", (email,)); c.commit()
+                raise HTTPException(status_code=400, detail="Too many wrong codes. Please start again.")
+            c.execute("UPDATE pending_signups SET attempts = ? WHERE email = ?", (attempts, email)); c.commit()
+            raise bad
+        try:
+            user_id = c.insert_id("INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)", (name, email, pw_hash, _now().isoformat()))
+        except db.IntegrityError:
+            c.execute("DELETE FROM pending_signups WHERE email = ?", (email,)); c.commit()
+            raise HTTPException(status_code=400, detail="An account with this email already exists")
+        c.execute("DELETE FROM pending_signups WHERE email = ?", (email,)); c.commit()
+    return {"id": user_id, "name": name, "email": email}

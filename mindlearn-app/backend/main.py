@@ -344,16 +344,8 @@ app.include_router(build_daily_router(get_current_user, llm_json))
 # login, register, forgot/reset password, change password, delete account
 if not os.getenv("MINDLEARN_SKIP_AUTH_ROUTER"):
     from auth_router import build_auth_router
-    from verify_router import build_verify_router, start as _vstart, mail_for as _vmail
-    from mailer import send_mail as _send, mail_configured as _mc
-    def _on_register(user):
-        try:
-            tok = _vstart(user)
-            if tok and _mc():
-                s_, b_ = _vmail(user, tok); _send(user["email"], s_, b_)
-        except Exception as e:
-            log.error("verification email failed: %s", e)
-    app.include_router(build_auth_router(purge_user_data, _on_register))
+    from verify_router import build_verify_router
+    app.include_router(build_auth_router(purge_user_data))
     app.include_router(build_verify_router(get_current_user))
 
 @app.get("/status")
