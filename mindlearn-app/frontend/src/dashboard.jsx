@@ -1142,6 +1142,7 @@ function Dashboard({ user, onLogout, onProfile }){
   useEffect(()=>{
     function onKey(e){
       if(e.shiftKey && e.key==="F" && !/input|textarea|select/i.test(e.target.tagName)){ e.preventDefault(); setFocus(f=>!f) }
+      if(e.key === "/" && !e.metaKey && !e.ctrlKey && !/input|textarea|select/i.test(e.target.tagName) && !e.target.isContentEditable){ e.preventDefault(); setPaletteOpen(true) }
       if((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); setPaletteOpen(o=>!o) }
       if((e.metaKey || e.ctrlKey) && /^[1-9]$/.test(e.key)){
         const flat = SIDEBAR_GROUPS.flatMap(g=>g.items.map(i=>i[0]))
@@ -1257,8 +1258,8 @@ function Dashboard({ user, onLogout, onProfile }){
             <div className="fpage-bar"><button className="btn btn-ghost btn-sm" onClick={()=>goTo("Home")}>← Overview</button><button className="btn btn-ghost btn-sm" onClick={()=>setFocus(f=>!f)} title="Shift+F">{focus ? "Exit focus" : "⛶ Focus"}</button></div>
             <FunHeader k={tab} />
             {split && SPLITTABS.includes(tab) ? (
-              <div className="split-grid"><ErrorBoundary resetKey={tab}><Comp /></ErrorBoundary><SplitView onClose={()=>setSplit(false)} /></div>
-            ) : (Comp && <div key={tab} className="tab-fade"><ErrorBoundary resetKey={tab}><Comp /></ErrorBoundary></div>)}
+              <div className="split-grid"><ErrorBoundary resetKey={tab}><Suspense fallback={<TabSkeleton />}><Comp /></Suspense></ErrorBoundary><SplitView onClose={()=>setSplit(false)} /></div>
+            ) : (Comp && <div key={tab} className="tab-fade"><ErrorBoundary resetKey={tab}><Suspense fallback={<TabSkeleton />}><Comp /></Suspense></ErrorBoundary></div>)}
           </div>
         )}
       </main>
@@ -1357,6 +1358,10 @@ function StreakCard({ activity }){
       <div className="chart-foot">Last 14 days</div>
     </div>
   )
+}
+
+function TabSkeleton(){
+  return <div className="card tab-skel" role="status" aria-label="Loading"><div className="tab-skel-title" /><Skeleton lines={4} /><div className="tab-skel-box" /></div>
 }
 
 function HomeUpload({ setDoc }){

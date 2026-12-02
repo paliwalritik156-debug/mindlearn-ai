@@ -122,8 +122,10 @@ export function HeatmapCard({ activity }){
 
 /* ---------- customisable home widgets ---------- */
 const WIDGETS = { firstwin:"First summary (new uploads)", quickask:"Quick ask", exammode:"Exam mode (last 7 days)", today:"Today (command center)", wrapped:"Your week, wrapped", qotd:"Question of the day", memory:"Memory strength", recommended:"Recommended tools", recap:"Weekly recap (Sun & Mon)", buddy:"Study buddy", checklist:"Getting started", briefing:"Today's plan", install:"Install app", due:"Cards due", level:"Level & XP", league:"League", scores:"Quiz score trend", goals:"Goals & countdown", heatmap:"Activity heatmap", studytime:"Study time" }
+// a calm home by default; everything is still one tap away under "Customize home"
+export const DEFAULT_HIDDEN = ["quickask","wrapped","qotd","memory","recommended","buddy","league","scores","level","studytime","recap","heatmap","briefing"]
 export function HomeWidgets({ activity, goTo }){
-  const [cfg, setCfg] = useLocalState("ml_widgets", { order: Object.keys(WIDGETS), hidden: [] })
+  const [cfg, setCfg] = useLocalState("ml_widgets", { order: Object.keys(WIDGETS), hidden: DEFAULT_HIDDEN })
   const [edit, setEdit] = useState(false)
   const em = useExamMode()
   const order = [...Object.keys(WIDGETS).filter(k=>!cfg.order.includes(k)), ...cfg.order.filter(k=>WIDGETS[k])]
