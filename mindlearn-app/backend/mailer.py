@@ -32,11 +32,14 @@ def mail_configured() -> bool:
     return _brevo_on() or bool(os.getenv("SMTP_HOST") and os.getenv("SMTP_USER") and os.getenv("SMTP_PASS"))
 
 
-def _send_brevo(to: str, subject: str, text: str) -> bool:
-    body = json.dumps({
+def _send_brevo(to: str, subject: str, text: str, reply_to: str = "") -> bool:
+    payload = {
         "sender": {"name": os.getenv("MAIL_FROM_NAME", "MindLearn AI"), "email": os.getenv("MAIL_FROM_EMAIL")},
         "to": [{"email": to}], "subject": subject, "textContent": text,
-    }).encode()
+    }
+    if reply_to:
+        payload["replyTo"] = {"email": reply_to}
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(os.getenv("BREVO_API_URL", "https://api.brevo.com/v3/smtp/email"), data=body, method="POST",
                                  headers={"api-key": os.getenv("BREVO_API_KEY"), "content-type": "application/json", "accept": "application/json"})
     try:
@@ -49,16 +52,18 @@ def _send_brevo(to: str, subject: str, text: str) -> bool:
     return False
 
 
-def send_mail(to: str, subject: str, text: str) -> bool:
+def send_mail(to: str, subject: str, text: str, reply_to: str = "") -> bool:
     if not mail_configured():
         log.warning("SMTP not configured. Email to %s:\n%s\n%s", to, subject, text)
         return False
     if _brevo_on():
-        return _send_brevo(to, subject, text)
+        return _send_brevo(to, subject, text, reply_to)
     msg = EmailMessage()
     msg["From"] = os.getenv("MAIL_FROM") or os.getenv("SMTP_USER")
     msg["To"] = to
     msg["Subject"] = subject
+    if reply_to:
+        msg["Reply-To"] = reply_to
     msg.set_content(text)
     try:
         with smtplib.SMTP(os.getenv("SMTP_HOST"), int(os.getenv("SMTP_PORT", "587")), timeout=15) as s:

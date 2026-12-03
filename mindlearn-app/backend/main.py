@@ -329,6 +329,8 @@ def purge_user_data(uid, email=None):
         log.warning("could not purge sync state", exc_info=True)
 
 from extras_router import build_extras_router
+from contact_router import build_contact_router
+app.include_router(build_contact_router())
 app.include_router(build_extras_router(get_current_user))
 from circle_router import build_circle_router
 app.include_router(build_circle_router(get_current_user))

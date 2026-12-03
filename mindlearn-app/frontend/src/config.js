@@ -5,7 +5,7 @@ export const SITE = {
   url: e.VITE_SITE_URL || "",
   // Put your public contact email between the quotes below (or set VITE_CONTACT_EMAIL).
   contactEmail: e.VITE_CONTACT_EMAIL || "",
-  maker: "Ritik",
+  maker: "Ritik Paliwal",
   makerLink: "https://github.com/paliwalritik156-debug",
   plausibleDomain: e.VITE_PLAUSIBLE_DOMAIN || "",
   errorEndpoint: e.VITE_ERROR_ENDPOINT || "",
