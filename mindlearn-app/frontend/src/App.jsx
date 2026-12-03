@@ -1,3 +1,4 @@
+import { SITE } from "./config.js"
 import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { api, setAuthToken, sounds, isSoundOn, setSoundOn, useLocalState, useDark, Spin, ALL_FUNCTION_KEYS, toast, uploadPdfs, syncPull, syncPushSoon } from "./lib.jsx"
 
@@ -647,7 +648,7 @@ function FooterEnhanced({ onAuth }){
           <a className="footer-link" href="#/contact">Contact</a>
         </div>
       </div>
-      <div className="footer-bottom">© {new Date().getFullYear()} MindLearn AI. Answers are AI-generated, so verify important facts.</div>
+      <div className="footer-bottom">© {new Date().getFullYear()} MindLearn AI. Made by <a href="#/contact">{SITE.maker}</a>. Answers are AI-generated, so verify important facts.</div>
       {legal && <LegalModal kind={legal} onClose={()=>setLegal(null)} />}
     </footer>
   )

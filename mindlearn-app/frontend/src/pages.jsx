@@ -8,6 +8,8 @@ export const PAGES = {
     <p>Answers in English, Hindi or Hinglish, with exam styles for NEET, JEE, UPSC and college.</p>
     <h4>Honest by design</h4>
     <p>AI can make mistakes. That is why answers point to the page they came from. Always verify important facts.</p>
+      <h4>Who made it</h4>
+    <p>MindLearn AI is built by {SITE.maker}, an independent developer. See the <a href="#/contact">Contact page</a> to get in touch.</p>
   </>) },
   privacy: { title:"Privacy Policy", body: ()=>(<>
     <p className="legal-note">Starter text. Have it reviewed before you rely on it for a public launch.</p>
@@ -29,9 +31,11 @@ export const PAGES = {
     <h4>No warranty</h4><p>The service is provided as is, without guarantees of availability or accuracy.</p>
   </>) },
   contact: { title:"Contact", body: ()=>(<>
+    <p>MindLearn AI is built and run by <b>{SITE.maker}</b>, an independent developer.</p>
     {SITE.contactEmail
-      ? <p>Questions, bugs, account deletion requests? Email <a href={"mailto:" + SITE.contactEmail}>{SITE.contactEmail}</a>.</p>
-      : <p>Contact details haven't been set up yet.</p>}
+      ? <p>Questions, bugs, feedback or account deletion requests? Email <a href={"mailto:" + SITE.contactEmail}>{SITE.contactEmail}</a>.</p>
+      : <p>Questions, bugs or feedback? Message {SITE.maker} through his profile below. You can also delete your account yourself any time from Settings.</p>}
+    <p><a href={SITE.makerLink} target="_blank" rel="noopener noreferrer">{SITE.maker} on GitHub</a></p>
   </>) },
 }
 export default function StaticPage({ page }){
